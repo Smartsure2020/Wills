@@ -1,0 +1,47 @@
+﻿@page "/flows/will/request"
+
+@using WillApp.Client.Core.Enums
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<main class="flex flex-col gap-4">
+
+    <header class="flex items-center gap-5">
+        <ResetFilterButton OnResetClick="Reset" />
+        <SearchBox OnSearch="OnSearch" />
+        <div class="flex flex-wrap items-center gap-3">
+            <DropdownLight InitialOption="Select a Request"
+                           OnSelectionChange="OnRequestState">
+                <Options>
+                    <option value="0">All</option>
+                    <option value="1">New Will Requests</option>
+                    <option value="2">Update Will Requests</option>
+                </Options>
+            </DropdownLight>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <DropdownLight InitialOption="Select a Stage"
+                           OnSelectionChange="OnRequestState">
+                <Options>
+                    <option value="@((int)FlowEnum.None)">All Stages</option>
+                    <option value="@((int)FlowEnum.ClientConfirm)">Client Confirm</option>
+                    <option value="@((int)FlowEnum.Received)">Received</option>
+                    <option value="@((int)FlowEnum.DraftSent)">Draft Sent</option>
+                    <option value="@((int)FlowEnum.DraftApproved)">Draft Approved</option>
+                    <option value="@((int)FlowEnum.FinalSent)">Final Sent</option>
+                    <option value="@((int)FlowEnum.FinalApproved)">Final Approved</option>
+                    <option value="@((int)FlowEnum.Signed)">Signed</option>
+                    <option value="@((int)FlowEnum.Verified)">Verified</option>
+                </Options>
+            </DropdownLight>
+        </div>
+    </header>
+
+    <div class="flex flex-col gap-4">
+        @foreach (var flow in Flows.Items)
+        {
+            <FlowItem FlowData="flow" />
+        }
+    </div>
+   
+</main>

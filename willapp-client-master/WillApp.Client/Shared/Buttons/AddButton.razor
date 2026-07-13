@@ -1,0 +1,11 @@
+﻿<button class="self-start h-fit flex items-center gap-2 bg-gray-800 text-white px-6 py-2 rounded-md @Css"
+        @onclick="async () => await OnClick.InvokeAsync()">
+    <i class="ri-user-add-line"></i>
+    @Text
+</button>
+
+@code {
+    [Parameter] public string Text { get; set; } = "Add";
+    [Parameter] public string Css { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnClick { get; set; }
+}

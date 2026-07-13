@@ -1,0 +1,29 @@
+﻿.search__container {
+    display: flex;
+    justify-content: space-between;
+    background-color: white;
+    width: 230px;
+    height: 35px;
+    border: 1px solid #79aae6;
+    padding: 0 10px 0 10px;
+    border-radius: 50px;
+}
+
+.search__input {
+    border: none;
+    font-size: 13px;
+    font-weight: 500;
+    width: 50%;
+    border-radius: 50px;
+    outline: none;
+}
+
+.search__btn {
+    border: none;
+    background-color: white;
+    border-radius: 50px;
+}
+
+.search__icon {
+    color: #79aae6;
+}

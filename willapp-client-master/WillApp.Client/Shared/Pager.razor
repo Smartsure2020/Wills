@@ -1,0 +1,66 @@
+﻿<div class="join @Css">
+    <button class="join-item btn btn-sm mr-2 bg-slate-300 hover:bg-gray-600 hover:text-white"
+            @onclick="() => OnPageStep(-1)">
+        <i class="ri-arrow-left-s-line"></i>
+    </button>
+
+    <button class="join-item btn btn-sm bg-slate-300 font-xxs normal-case quicksand hover:bg-gray-600 hover:text-white"
+            @onclick="() => OnPageJump(Jump.First)">
+        First
+    </button>
+
+    <button class="join-item btn btn-sm bg-slate-300 hover:bg-gray-600 hover:text-white">@PageNumber</button>
+
+    @if (PageNumber != TotalPages)
+    {
+    <button class="join-item btn btn-sm bg-slate-300 font-xxs normal-case quicksand hover:bg-gray-600 hover:text-white"
+            @onclick="() => OnPageJump(Jump.Last)">
+        Last
+    </button>
+
+    <button class="join-item btn btn-sm ml-2 bg-slate-300 hover:bg-gray-600 hover:text-white"
+            @onclick="() => OnPageStep(1)">
+        <i class="ri-arrow-right-s-line"></i>
+    </button>
+    }
+
+</div>
+
+@code {
+    [Parameter] public int PageNumber { get; set; } = 1;
+    [Parameter] public int TotalPages { get; set; } = 1;
+    [Parameter] public string Css { get; set; } = string.Empty;
+    [Parameter] public EventCallback<int> OnStep { get; set; }
+    [Parameter] public EventCallback<int> OnJump { get; set; }
+
+    private async Task OnPageStep(int step)
+    {
+        PageNumber += step;
+
+        if (PageNumber <= 0) {
+            PageNumber = 1;
+            return;
+        }
+
+        await OnStep.InvokeAsync(PageNumber);
+    }
+
+    private async Task OnPageJump(Jump jump)
+    {
+        switch (jump) {
+            case Jump.First:
+            PageNumber = 1;
+            await OnJump.InvokeAsync(PageNumber);
+            break;
+            case Jump.Last:
+            PageNumber = TotalPages;
+            await OnJump.InvokeAsync(TotalPages);
+            break;
+        }
+    }
+
+    enum Jump {
+    First,
+    Last
+    }
+}

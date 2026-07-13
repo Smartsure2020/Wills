@@ -1,0 +1,143 @@
+﻿@page "/flows/executor/{flowId:int}"
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"></LoadingPanel>
+
+<button class="flex items-center gap-3 px-3 py-1 rounded-md hover:bg-gray-100 mb-3"
+        @onclick="@(() => Navigator.GoToExecutorFlow())">
+     <i class="ri-arrow-left-line"></i>
+     Back
+</button>
+
+<main class="bg-white w-fit px-16 py-6 rounded-lg">
+    <div class="flex justify-evenly items-center mb-5">
+        <div class="flex items-start gap-6">
+            <span class="bg-rose-300 text-rose-900 text-xs px-2 py-1 font-semibold rounded-md h-fit">Executor</span>
+            <span class="text-xs px-2 py-1 font-semibold rounded-md">Assigned To: @FlowInfo.AssignedTo</span>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs px-2 py-1 font-semibold rounded-md">Currently: Step @(FlowInfo.CurrentStage.OrderBy + 1)</span>
+                <span class="text-xs px-2 py-1 font-semibold rounded-md">Total: @FlowInfo.Items.Count Steps</span>
+            </div>
+        </div>
+    </div>
+    <ul class="steps steps-vertical gap-2">
+
+        @foreach (var item in FlowInfo.Items)
+        {
+            if (!item.Applicable)
+            {
+                <li class="step step-warning">
+                    <div class="w-[300px] relative flex justify-between bg-amber-400 p-3 rounded-md">
+                        <div class="flex flex-col gap-1">
+                            <span class="self-start font-semibold">@item.ControlItemLabel</span>
+                            <span class="self-start text-sm">@item.ControlItemDescription</span>
+                        </div>
+                        <span class="absolute top-1 right-2 text-sm nunito">
+                            Not Applicable
+                        </span>
+                    </div>
+                </li>
+            }
+            else if (item.CheckedDate is null)
+            {
+                <li class="step">
+                    <div class="w-[300px] relative flex justify-between bg-slate-100 p-3 rounded-md">
+                        <div class="w-full flex flex-col gap-1">
+                            <span class="self-start font-semibold">@item.ControlItemLabel</span>
+                            <div class="w-full flex justify-between items-center">
+                                <span class="self-start text-sm">@item.ControlItemDescription</span>
+                                <button class="relative" @onclick="() => OnDocumentSelected(item)">
+                                    <span class="absolute -top-2 right-0 z-0 flex justify-center items-center rounded-full bg-orange-600 text-white h-4 w-4">@item.Documents.Count</span>
+                                    <img src="@IconProvider.Folder" class="relative w-5 z-10" alt="folder"/>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="absolute top-1 right-2 flex items-center gap-3">
+                            <button class="text-xxs tracking-wider bg-orange-400 rounded-md text-white"
+                                    @onclick="@(() => UpdateStage(item.Id, false))">
+                                N/A
+                            </button>
+                            <button class="relative" @onclick="@(() => UpdateStage(item.Id, true))">
+                                <i class="ri-checkbox-circle-fill text-emerald-600 mt-1 text-[1.2rem]"></i>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            }
+            else
+            {
+                <li class="step step-success">
+                    <div class="w-[300px] flex flex-col gap-1 bg-emerald-100 p-3 rounded-md">
+                        <span class="self-start font-semibold">@item.ControlItemLabel</span>
+                        <div class="w-full flex justify-between items-center">
+                            <span class="self-start text-sm">@item.ControlItemDescription</span>
+                            <button class="relative" @onclick="() => OnDocumentSelected(item)">
+                                <span class="absolute -top-2 right-0 z-0 flex justify-center items-center rounded-full bg-orange-600 text-white h-4 w-4">@item.Documents.Count</span>
+                                <img src="@IconProvider.Folder" class="relative w-5 z-10" alt="folder"/>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-sm">@item.CheckedDate?.ToString("dd MMM yyyy")</span>
+                            <span class="text-sm">@item.Checker</span>
+                        </div>
+                    </div>
+                </li>
+            }
+        }
+    </ul>
+</main>
+
+<BasicModal Title="@SelectedFlow.ControlItemDescription"
+            IsOpen="@_documentModalState"
+            OnClose="@(() => ComponentService.SwitchState(ref _documentModalState))">
+    <Content>
+    @if (_documentModalState)
+    {
+        <main class="flex flex-col gap-3">
+
+            <div class="flex flex-col gap-2">
+                <span class="text-sm quicksand">Upload a file:</span>
+                <InputFile OnChange="SingleUpload"/>
+            </div>
+
+            @if (SelectedFlow.Documents.Count > 0)
+            {
+                <table class="table-fixed border-collapse min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-800 sticky top-0 z-10">
+                    <tr>
+                        <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Name</th>
+                        <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider"></th>
+                    </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in SelectedFlow.Documents)
+                    {
+                        <tr class="text-sm hover:bg-slate-100">
+                            <td class="py-2 px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer">
+                                <button class="bg-transparent"
+                                        @onclick="() => Download(item.DocumentId, item.DocumentName)">
+                                    @item.DocumentName
+                                </button>
+                            </td>
+                            <td class="py-2 px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer">
+                                <button class="bg-sky-600 px-4 rounded-md text-white"
+                                        @onclick="() => Download(item.DocumentId, item.DocumentName)">
+                                   Download
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+
+            @if (AddRequest.FileInfo.FileBytes.Length != 0)
+            {
+                <SubmitOrCancelButton SubmitText="Upload"
+                                      OnSubmitClick="AddDocument"
+                                      OnCancelClick="@(() => ComponentService.SwitchState(ref _documentModalState))"/>
+            }
+
+        </main>
+    }
+    </Content>
+</BasicModal>

@@ -1,0 +1,35 @@
+﻿@page "/"
+@using WillApp.Client.Core
+@using WillApp.Client.Core.Services
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Home</PageTitle>
+
+@if (CurrentIdentity.IsCustomer)
+{
+    <CustomerProfilePage CustomerId="CurrentIdentity.CustomerId"/>
+}
+else
+{
+    <CustomerListPage />
+}
+
+@code {
+
+    [Inject] public ICurrentIdentityService _currentIdentityService { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(CurrentIdentity.Name))
+            {
+                await _currentIdentityService.ManageIdentityAsync();
+            }
+        }
+        catch (Exception e)
+        {
+
+        }
+    }
+}

@@ -1,0 +1,23 @@
+﻿namespace WillApp.Server.DataAccess.Npg;
+
+public static class NpgTable
+{
+    public const string Account = "account";
+    public const string AccountType = "account_type";
+    public const string Country = "country";
+    public const string Customer = "customer";
+    public const string CustomerRelation = "customer_relation";
+    public const string Document = "document";
+    public const string DocumentTemplate = "document_template";
+    public const string DocumentVersion = "document_version";
+    public const string Flow = "flow";
+    public const string FlowControl = "flow_control";
+    public const string FlowControlItem = "flow_control_item";
+    public const string FlowItemDocument = "flow_item_document";
+    public const string FlowItem = "flow_item";
+    public const string FlowType = "flow_type";
+    public const string MartialStatus = "marital_status";
+    public const string Relation = "relation";
+    public const string RelationType = "relation_type";
+    public const string Wishes = "wishes";
+}

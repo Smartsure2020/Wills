@@ -1,0 +1,213 @@
+﻿@page "/customer/add"
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<EditForm Model="@Request" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <main class="flex flex-col gap-10">
+
+        <header class="flex justify-between max-w-[500px]">
+            <button class="w-fit flex items-center gap-2 bg-white py-1 px-5 rounded-md hover:bg-gray-800 hover:text-white"
+                    @onclick="() => _navigator.GoToCustomers()">
+                <i class="ri-arrow-left-line"></i>
+                Back
+            </button>
+
+            <SubmitButton /> 
+        </header>
+
+        <div class="flex flex-wrap items-center gap-6">
+            <GreenLabel Text="Responsible Broker" Width="w-fit" />
+            <DropdownLightAccount InitialOption="Select a broker"
+                                  OnSelectionChange="OnAccountSelected">
+                <Options>
+                    @foreach (var item in Accounts.Items)
+                    {
+                    <option value="@item.AccountId">@(item.FirstName + " " + item.LastName)</option>
+                    }
+                </Options>
+            </DropdownLightAccount>
+        </div>
+
+        <section class="flex flex-wrap gap-10">
+            <section class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Title" Width="w-32" />
+                    <DropdownLight InitialOption="Select a Title"
+                                   OnSelectionChange="OnTitleSelected">
+                        <Options>
+                            <option value="0">Mr</option>
+                            <option value="1">Ms</option>
+                            <option value="2">Mrs</option>
+                            <option value="3">Dr</option>
+                        </Options>
+                    </DropdownLight>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="First Name" Width="w-32" />
+                    <input type="text" class="h-5" @bind-value="@Request.FirstName" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Last Name" Width="w-32" />
+                    <input type="text" class="h-5" @bind-value="@Request.LastName" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Email" Width="w-32" />
+                    <input type="email" class="h-5" @bind-value="@Request.Email" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="ID Number" Width="w-32" />
+                    <input type="text" class="h-5" @onchange="OnIDNumberSet" @onfocusout="OnIDNumberComplete" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Contact Number" Width="w-32" />
+                    <input type="tel" class="h-5" @bind-value="@Request.ContactNumber" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Country" Width="w-32" />
+                    <DropdownLight InitialOption="Select a Country"
+                                   Selected="@Request.CountryId"
+                                   OnSelectionChange="OnCountrySelected">
+                        <Options>
+                            @foreach (var item in Countries)
+                            {
+                                <option value="@item.Id">@item.Description</option>
+                            }
+                        </Options>
+                    </DropdownLight>
+                </div>
+            </section>
+
+            <section class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Smoker" Width="w-32" />
+                    <DropdownLight InitialOption="Select an option"
+                                   OnSelectionChange="OnIsSmokerSelected">
+                        <Options>
+                            <option value="0">Smoker</option>
+                            <option value="1">Non</option>
+                        </Options>
+                    </DropdownLight>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Highest Education" Width="w-32" />
+                    <input type="text" class="h-5" @bind-value="@Request.HighestEducation" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Occupation" Width="w-32" />
+                    <input type="text" class="h-5" @bind-value="@Request.Occupation" />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Monthly Income" Width="w-32" />
+                    <input type="number" class="h-5" @bind-value="@Request.MonthlyIncome" />
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Marital Status" Width="w-32" />
+                    <DropdownLight InitialOption="Select a Marital Status"
+                                   Selected="@Request.MartialStatusId"
+                                   OnSelectionChange="OnMaritalStatus">
+                        <Options>
+                            @foreach (var item in MaritalStatuses)
+                            {
+                                <option value="@item.Id">@item.Description</option>
+                            }
+                        </Options>
+                    </DropdownLight>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Wishes" Width="w-32" />
+                    <DropdownLight InitialOption="Select a Wish"
+                                   Selected="@Request.WishesId"
+                                   OnSelectionChange="OnWishSelected">
+                        <Options>
+                            @foreach (var item in Wishes)
+                            {
+                                <option value="@item.Id">@item.Description</option>
+                            }
+                        </Options>
+                    </DropdownLight>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <GreenLabel Text="Date Of Birth" Width="w-32" />
+                    <input type="date" class="h-5" @bind-value="@Request.DateOfBirth" />
+                </div>
+            </section>
+        </section>
+
+        <section class="flex flex-wrap gap-10">
+            @if (Request.Relations.Count > 0)
+            {
+                @foreach (var item in Request.Relations)
+                {
+                    <section class="flex flex-col gap-3">
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="quicksand">Family Member</span>
+                            <button @onclick="() => RemoveRelation(item)">
+                                <img src="@IconProvider.Minus" class="w-4 mt-1" />
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="Relationship" Width="w-32" />
+                            <DropdownLight InitialOption="Select a Relationship"
+                                           Selected="@item.RelationTypeId"
+                                           OnSelectionChange="(id) => OnRelationSelection(id, item)">
+                                <Options>
+                                    @foreach (var item in RelationTypes)
+                                    {
+                                        <option value="@item.Id">@item.Description</option>
+
+                                    }
+                                </Options>
+                            </DropdownLight>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="Title" Width="w-32" />
+                            <DropdownLight InitialOption="Select a Title"
+                                           OnSelectionChange="(id) => OnRelationTitleSelected(id, item)">
+                                <Options>
+                                    <option value="0">Mr</option>
+                                    <option value="1">Ms</option>
+                                    <option value="2">Mrs</option>
+                                    <option value="3">Dr</option>
+                                </Options>
+                            </DropdownLight>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="First Name" Width="w-32" />
+                            <input type="text" class="h-5" @bind-value="@item.FirstName" />
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="Surname" Width="w-32" />
+                            <input type="text" class="h-5" @bind-value="@item.LastName" />
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="Email" Width="w-32" />
+                            <input type="email" class="h-5" @bind-value="@item.Email" />
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <GreenLabel Text="Contact Number" Width="w-32" />
+                            <input type="text" class="h-5" @bind-value="@item.ContactNumber" />
+                        </div>
+                    </section>
+                }
+            }
+
+            <button class="self-start h-fit flex items-center gap-2 bg-gray-800 text-white px-6 py-2 rounded-md"
+                    @onclick="AddRelation">
+                <i class="ri-user-add-line"></i>
+                Add Family Member
+            </button>
+        </section>
+
+    </main>
+
+</EditForm>

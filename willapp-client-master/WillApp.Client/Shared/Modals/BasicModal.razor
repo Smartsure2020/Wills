@@ -1,0 +1,17 @@
+﻿@if (IsOpen)
+{
+    <div class="modal-container @CssClass">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>@Title</h5>
+                <button type="button" class="close__btn" @onclick="OnCloseClick">
+                    <i class="ri-close-line text-2xl hover:text-red-500"></i>
+                </button>
+            </div>
+
+            <div class="body">
+                @Content
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,149 @@
+﻿<section class="flex flex-col gap-4">
+
+    <div class="flex flex-wrap gap-12">
+        <table class="calc-table">
+            <thead>
+            <tr>
+                <th colspan="2">Property</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in CalculationItem.PropertyItems)
+            {
+                <tr>
+                    <td>
+                        <input type="text" placeholder="Type a name..." @bind-value="@item.Description" onfocus="this.select();" class="font-bold bg-inherit border-none outline-none">
+                    </td>
+                    <td>
+                        <input type="number" @bind-value="@item.Value" onfocus="this.select();" @onfocusout="HandleCalculations" class="bg-inherit border-none outline-none">
+                    </td>
+                </tr>
+            }
+
+            </tbody>
+        </table>
+
+        <table class="calc-table">
+            <thead>
+            <tr>
+                <th colspan="2">Savings, Investments, Cash and items of value</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in CalculationItem.InvestmentItems)
+            {
+                <tr>
+                    <td>
+                        <input type="text" placeholder="Type a name..." @bind-value="@item.Description" onfocus="this.select();" class="font-bold bg-inherit border-none outline-none">
+                    </td>
+                    <td>
+                        <input type="number" @bind-value="@item.Value" onfocus="this.select();" @onfocusout="HandleCalculations" class="bg-inherit border-none outline-none">
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex flex-wrap gap-12">
+        <table class="calc-table">
+            <thead>
+            <tr>
+                <th colspan="2">Vehicles</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in CalculationItem.VehicleItems)
+            {
+                <tr>
+                    <td>
+                        <input type="text" placeholder="Type a name..." @bind-value="@item.Description" onfocus="this.select();" class="font-bold bg-inherit border-none outline-none">
+                    </td>
+                    <td>
+                        <input type="number" @bind-value="@item.Value" onfocus="this.select();" @onfocusout="HandleCalculations" class="bg-inherit border-none outline-none">
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+
+        <table class="calc-table">
+            <thead>
+            <tr>
+                <th colspan="2">Credit</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in CalculationItem.CreditItems)
+            {
+                <tr>
+                    <td>
+                        <input type="text" placeholder="Type a name..." @bind-value="@item.Description" onfocus="this.select();" class="font-bold bg-inherit border-none outline-none">
+                    </td>
+                    <td>
+                        <input type="number" @bind-value="@item.Value" onfocus="this.select();" @onfocusout="HandleCalculations" class="bg-inherit border-none outline-none">
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="flex flex-col gap-6">
+
+        <table class="long-table">
+            <tbody>
+            <tr>
+                <td class="font-bold">Term of Trust (integer from 1 to 40)</td>
+                <td>@_termsOfTrust</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <table class="long-table">
+            <tbody>
+            <tr>
+                <td class="font-bold">Total Estate Value</td>
+                <td>@_totalEstateValue.ToString("C")</td>
+            </tr>
+            <tr>
+                <td class="font-bold">Total Property Value</td>
+                <td>@_totalPropertyValue.ToString("C")</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="flex items-center gap-3">
+            <table class="long-table">
+                <tbody>
+                <tr>
+                    <td class="font-bold">Executor Fee (including VAT)</td>
+                    <td>@_totalExecutorValue.ToString("C")</td>
+                </tr>
+                <tr>
+                    <td class="font-bold">Conveyance Fee 2.5% + VAT</td>
+                    <td>@_totalConveyanceValue.ToString("C")</td>
+                </tr>
+
+                <tr>
+                    <td class="font-bold">Trust Fees 2% set up fee and 1% annual management fee</td>
+                    <td>@_totalFeesValue.ToString("C")</td>
+                </tr>
+
+                <tr>
+                    <td class="font-bold">Total Fees</td>
+                    <td>@_totalValue.ToString("C")</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        @if (CustomerId != 0)
+        {
+            <button class="self-start bg-emerald-400 rounded-md tracking-wider text-white px-20 py-1 uppercase ml-10"
+                    @onclick="SaveCalculations">
+                Save Calculations
+            </button>
+        }
+    </div>
+</section>

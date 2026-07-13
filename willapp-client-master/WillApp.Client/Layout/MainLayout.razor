@@ -1,0 +1,97 @@
+﻿@using Microsoft.AspNetCore.Authorization
+@using Blazored.Toast
+@using Blazored.Toast.Configuration
+@using WillApp.Client.Core
+
+@inherits LayoutComponentBase
+@attribute [Authorize]
+@inject WillApp.Client.Core.Services.INavigatorService Navigation
+
+<LoadingPanel IsLoading="LoadingHandler.IsLoading"/>
+
+@if (accountLoaded)
+{
+    <div class="page">
+        <main>
+            <div class="desktop-only nav-bar flex justify-between items-center nunito text-sm top-row px-4 text-white">
+
+                @if (CurrentIdentity.IsCustomer)
+                {
+                    <div class="flex items-center gap-8">
+                        <button class="mr-16">
+                            <img src="/images/Elevate_Logo.jpg" class="max-w-[180px] max-h-[40px]" alt=""/>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="flex items-center gap-8">
+                        <button class="mr-16" @onclick="() => Navigation.GoToCustomers()">
+                            <img src="/images/Elevate_Logo.jpg" class="max-w-[180px] max-h-[40px]" alt=""/>
+                        </button>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToCustomers()">Customers</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToUsers()">Users</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToCalculator()">Calculator</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToTemplate()">Templates</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToFlows()">Flows</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToExecutorFlow()">Executor</span>
+                    </div>
+                }
+
+                <div class="flex items-center gap-8">
+                    <span>Elevate Protector</span>
+                    <img class="w-9" src="./svgs/account.svg" alt="" />
+                </div>
+            </div>
+
+            <nav class="mobile-only mobile-nav-bar flex items-center justify-between sticky top-0 bg-gray-800 mb-2 px-3 py-2">
+                <div>
+                    <i class="ri-menu-line text-xl text-white" @onclick="ToggleMenu"></i>
+                    <div class="menu" style="@(isMenuOpen ? "display: flex;" : "display: none;")">
+                        <a @onclick="async () => { Navigation.GoToCustomers(); await ToggleMenu(); }">Customers</a>
+                        <a @onclick="async () => { Navigation.GoToUsers(); await ToggleMenu(); }">Users</a>
+                        <a @onclick="async () => { Navigation.GoToCalculator(); await ToggleMenu(); }">Calculator</a>
+                        <a @onclick="async () => { Navigation.GoToFlows(); await ToggleMenu(); }">Flows</a>
+                        <a @onclick="async () => { Navigation.GoToExecutorFlow(); await ToggleMenu(); }">Executor</a>
+                    </div>
+                </div>
+
+            </nav>
+
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
+}
+
+<BlazoredToasts Position="ToastPosition.BottomRight"
+                Timeout="5"
+                IconType="IconType.None"
+                SuccessClass="success-toast-override" />
+
+<script>
+    function openMenu() {
+        const menu = document.querySelector('.menu');
+        if (menu) {
+            menu.style.display = 'flex';
+            document.addEventListener('click', handleClickOutsideMenu);
+        }
+    }
+
+    function closeMenu() {
+        const menu = document.querySelector('.menu');
+        if (menu) {
+            menu.style.display = 'none';
+            document.removeEventListener('click', handleClickOutsideMenu);
+        }
+    }
+
+    function handleClickOutsideMenu(event) {
+        const menu = document.querySelector('.menu');
+        const menuToggle = document.querySelector('.ri-menu-line');
+        if (menu && !menu.contains(event.target) && !menuToggle.contains(event.target)) {
+            closeMenu();
+        }
+    }
+</script>

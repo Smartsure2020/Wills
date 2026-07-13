@@ -1,0 +1,18 @@
+{
+  "scripts": {
+    "buildcss:dev": "cross-env TAILWIND_MODE=build postcss ./Styles/tailwind.util.css -o ./wwwroot/css/tailwind.output.css",
+    "buildcss:release": "cross-env NODE_ENV=production postcss ./Styles/tailwind.util.css -o ./wwwroot/css/tailwind.output.css",
+    "tailwind": "cross-env NODE_ENV=development ./node_modules/tailwindcss/lib/cli.js -i ./Styles/tailwind.util.css -o ./wwwroot/css/tailwind.output.css --watch",
+    "watch-tw": "npx tailwindcss -i ./Styles/tailwind.util.css -o ./wwwroot/css/tailwind.output.css -w"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.4.7",
+    "daisyui": "^4.4.7",
+    "tailwindcss": "^3.3.5",
+    "cross-env": "^7.0.3",
+    "postcss": "^8.4.14",
+    "postcss-cli": "^10.0.0",
+    "eslint": "^8.51.0",
+    "cssnano": "^5.1.12"
+  }
+}

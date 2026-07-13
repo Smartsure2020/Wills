@@ -1,0 +1,81 @@
+name: Recovery build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Gate 1 repeatable build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK 8.0.422
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.422
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: willapp-client-master/WillApp.Client/package-lock.json
+
+      - name: Show tool versions
+        run: |
+          cd willapp-client-master
+          dotnet --version
+          cd ../Will-Server-master
+          dotnet --version
+          node --version
+          npm --version
+
+      - name: Restore client
+        working-directory: willapp-client-master
+        run: dotnet restore ./WillApp.Client.sln --locked-mode
+
+      - name: Restore server
+        working-directory: Will-Server-master
+        run: dotnet restore ./WillApp.Server.sln --locked-mode
+
+      - name: Install frontend dependencies
+        working-directory: willapp-client-master/WillApp.Client
+        run: npm ci --cache ./.npm-cache
+
+      - name: Build frontend CSS
+        working-directory: willapp-client-master/WillApp.Client
+        run: npm run buildcss:release
+
+      - name: Build client
+        working-directory: willapp-client-master
+        run: dotnet build ./WillApp.Client.sln -c Release --no-restore
+
+      - name: Build server
+        working-directory: Will-Server-master
+        run: dotnet build ./WillApp.Server.sln -c Release --no-restore
+
+      - name: Test client
+        working-directory: willapp-client-master
+        run: dotnet test ./WillApp.Client.sln --no-restore
+
+      - name: Test server
+        working-directory: Will-Server-master
+        run: dotnet test ./WillApp.Server.sln --no-restore
+
+      - name: Report .NET package vulnerabilities
+        shell: bash
+        run: |
+          set +e
+          cd willapp-client-master
+          dotnet list ./WillApp.Client.sln package --vulnerable --include-transitive
+          cd ../Will-Server-master
+          dotnet list ./WillApp.Server.sln package --vulnerable --include-transitive
+          exit 0
+
+      - name: Report npm vulnerabilities
+        working-directory: willapp-client-master/WillApp.Client
+        run: npm audit --audit-level=low || true

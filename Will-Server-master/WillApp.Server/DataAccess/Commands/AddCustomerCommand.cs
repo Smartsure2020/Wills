@@ -1,0 +1,133 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Ojave.Core.Data;
+using WillApp.Server.DataAccess.Contexts;
+using WillApp.Server.DataAccess.Dtos;
+using WillApp.Server.DataAccess.Dtos.Requests;
+using WillApp.Server.DataAccess.Entities;
+using WillApp.Server.DataAccess.Errors;
+using WillApp.Server.DataAccess.Mappings;
+using WillApp.Server.Shared.Handlers;
+using WillApp.Server.Shared.Mail;
+using WillApp.Server.Shared.Services;
+
+namespace WillApp.Server.DataAccess.Commands;
+
+public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
+{
+    private readonly IApplicationDbContext _context;
+    private readonly IDbCommand<CreateFlowRequestDto, bool> _createFlowCommand;
+    private readonly ICurrentUserService _currentUserService;
+
+    public AddCustomerCommand(IApplicationDbContext context, ICurrentUserService currentUserService, IDbCommand<CreateFlowRequestDto, bool> createFlowCommand)
+    {
+        _context = context;
+        _currentUserService = currentUserService;
+        _createFlowCommand = createFlowCommand;
+    }
+
+    public async Task<Result<CustomerDto>> ExecuteAsync(CustomerAddDto input, CancellationToken cancellationToken)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            List<Relation> relations = [];
+
+            input.CreatedById = _currentUserService.AccountId;
+
+            Customer customer = input.MapToCustomer();
+
+            _context.Customer.Add(customer);
+
+            foreach (var relation in input.Relations)
+            {
+                if (string.IsNullOrWhiteSpace(relation.FirstName) || string.IsNullOrWhiteSpace(relation.LastName))
+                {
+                    continue;
+                }
+
+                Relation relationEntity = relation.MapToRelation();
+                relationEntity.DateCreated = DateTime.Now;
+                relationEntity.CreatedBy = _currentUserService.AccountId;
+                _context.Relation.Add(relationEntity);
+
+                relations.Add(relationEntity);
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            foreach (var item in relations)
+            {
+                _context.CustomerRelation.Add(new CustomerRelation()
+                {
+                    CustomerId = customer.Id,
+                    RelationId = item.Id
+                });
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            List<FlowControlItem> flowControlItems = await _context.FlowControlItem
+                .Where(c => c.FlowTypeId == 1)
+                .OrderBy(c => c.OrderBy)
+                .ToListAsync(cancellationToken);
+
+            FlowControl flowControl = new()
+            {
+                AssignedTo = _currentUserService.AccountId,
+                CustomerId = customer.Id,
+                FlowTypeId = 1,
+                DateCreated = DateTime.Now,
+                CreatedBy = _currentUserService.AccountId
+            };
+
+            _context.FlowControl.Add(flowControl);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            List<FlowItem> flowItems = [];
+
+            foreach (var item in flowControlItems)
+            {
+                flowItems.Add(new FlowItem()
+                {
+                    FlowControlId = flowControl.Id,
+                    FlowControlItemId = item.Id,
+                    CheckedBy = null,
+                    CheckedDate = null,
+                    Applicable = true,
+                    OrderBy = item.OrderBy
+                });
+            }
+
+            _context.FlowItem.AddRange(flowItems);
+
+            var documentTemplates = await _context.DocumentTemplate.ToListAsync(cancellationToken);
+
+            foreach (var template in documentTemplates)
+            {
+                _context.Document.Add(new Document()
+                {
+                    ParentId = template.ParentId,
+                    CustomerId = customer.Id,
+                    IsFolder = true,
+                    InVault = false,
+                    Path = FilePathHandler.GetFullPath(customer.Id, template.DocumentName),
+                    DocumentName = template.DocumentName,
+                    ContentType = template.ContentType,
+                    CreatedBy = _currentUserService.AccountId,
+                    DateCreated = DateTime.Now
+                });
+            }
+
+            await _context.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            return new CustomerDto() { Id = customer.Id };
+        }
+        catch (Exception e)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return Result.Failure<CustomerDto>(DomainErrors.DbInsert);
+        }
+    }
+}

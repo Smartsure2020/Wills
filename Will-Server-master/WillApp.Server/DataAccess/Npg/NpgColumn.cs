@@ -1,0 +1,142 @@
+﻿namespace WillApp.Server.DataAccess.Npg;
+
+public static class NpgColumn
+{
+    public const string Id = "id";
+    public const string AccountId = "account_id";
+    public const string AccountTypeId = "account_type_id";
+    public const string BayId = "bay_id";
+    public const string CompanyId = "company_id";
+    public const string CountryId = "country_id";
+    public const string CreditNoteId = "creditnote_id";
+    public const string CustomerId = "customer_id";
+    public const string DayOfWeekId = "day_of_week_id";
+    public const string DebtorId = "debtor_id";
+    public const string DesignationId = "designation_id";
+    public const string DocumentId = "document_id";
+    public const string DriverId = "driver_id";
+    public const string EmployeeId = "employee_id";
+    public const string FlowId = "flow_id";
+    public const string FlowControlId = "flow_control_id";
+    public const string FlowControlItemId = "flow_control_item_id";
+    public const string FlowItemId = "flow_item_id";
+    public const string FlowTypeId = "flow_type_id";
+    public const string InvoiceId = "invoice_id";
+    public const string KeyCloakUserId = "keycloak_user_id";
+    public const string MartialStatusId = "marital_status_id";
+    public const string OrderId = "order_id";
+    public const string OldPaymentTermId = "old_payment_term_id";
+    public const string NewPaymentTermId = "new_payment_term_id";
+    public const string ParentId = "parent_id";
+    public const string RelationId = "relation_id";
+    public const string RelationTypeId = "relation_type_id";
+    public const string VersionId = "version_id";
+    public const string WishesId = "wishes_id";
+
+    public const string Abbreviation = "abbreviation";
+    public const string Applicable = "applicable";
+    public const string AssignedTo = "assigned_to";
+    public const string AccountNo = "account_number";
+    public const string VersionNumber = "version_number";
+    public const string Active = "active";
+    public const string AddressOne = "address_one";
+    public const string AddressTwo = "address_two";
+    public const string AddressThree = "address_three";
+    public const string Alias = "store_alias";
+    public const string DateOfBirth = "date_of_birth";
+    public const string DeliveryAddressOne = "delivery_address_one";
+    public const string DeliveryAddressTwo = "delivery_address_two";
+    public const string DeliveryDate = "delivery_date";
+    public const string Amount = "amount";
+    public const string CheckedBy = "checked_by";
+    public const string CheckedDate = "checked_date";
+    public const string Completed = "completed";
+    public const string ContactNumber = "contact_number";
+    public const string ContactPerson = "contact_person";
+    public const string ContentType = "content_type";
+    public const string CreatedBy = "created_by";
+    public const string Descriptor = "descriptor";
+    public const string DateCreated = "date_created";
+    public const string DocumentName = "document_name";
+    public const string Email = "email";
+    public const string FirstName = "first_name";
+    public const string FilePath = "path";
+    public const string FullCredit = "full_credit";
+    public const string IDNumber = "id_number";
+    public const string IsFolder = "is_folder";
+    public const string LastName = "last_name";
+    public const string LastModifiedBy = "last_modified_by";
+    public const string LasModifiedDate = "last_modified_date";
+    public const string Locked = "locked";
+    public const string NetRetailAtTime = "net_retail_at_time";
+    public const string NetRetailInclAtTime = "net_retail_incl_at_time";
+    public const string OrderBy = "order_by";
+    public const string OrderNumber = "order_number";
+    public const string Qty = "quantity";
+    public const string Paid = "paid";
+    public const string PaidInFull = "paid_in_full";
+    public const string PartPayment = "part_payment";
+    public const string PostalCode = "postal_code";
+    public const string Picked = "picked";
+    public const string Price = "price";
+    public const string PriceAtTime = "price_at_time";
+    public const string Profit = "profit";
+    public const string ReferenceNumber = "reference_number";
+    public const string RetailAtTime = "retail_at_time";
+    public const string StartTime = "start_time";
+    public const string EndTime = "end_time";
+    public const string SearchTerm = "search_term";
+    public const string ShowInStore = "show_in_store";
+    public const string ReportedBy = "reported_by";
+    public const string Retail = "retail";
+    public const string Title = "title";
+    public const string TotalCostPrice = "total_cost_price";
+    public const string TransactionDate = "transaction_date";
+    public const string Vat = "vat";
+    public const string Vatable = "vatable";
+    public const string VatNumber = "vat_number";
+    public const string Username = "username";
+
+    public sealed class Customer
+    {
+        public const string IsSmoker = "is_smoker";
+        public const string HighestEducation = "highest_education";
+        public const string MonthlyIncome = "monthly_income";
+        public const string Occupation = "occupation";
+        public const string RegisteredDonor = "registered_donor";
+        public const string WillDonate = "will_donate";
+    }
+
+    public sealed class Flow
+    {
+        public const string ClientRequestId = "client_request_id";
+        public const string ClientRequestDate = "client_request_date";
+
+        public const string ClientConfirmId = "client_confirm_id";
+        public const string ClientConfirmDate = "client_confirm_date";
+
+        public const string ReceivedId = "received_date_id";
+        public const string ReceivedDate = "received_date";
+
+        public const string DraftSentId = "draft_sent_id";
+        public const string DraftSentDate = "draft_sent_date";
+
+        public const string DraftConfirmId = "draft_confirm_id";
+        public const string DraftConfirmDate = "draft_confirm_date";
+
+        public const string FinalSentId = "final_sent_id";
+        public const string FinalSentDate = "final_sent_date";
+
+        public const string FinalConfirmId = "final_confirm_id";
+        public const string FinalConfirmDate = "final_confirm_date";
+
+        public const string SignedId = "signed_id";
+        public const string SignedDate = "signed_date";
+
+        public const string VerifiedId = "verified_id";
+        public const string VerifiedDate = "verified_date";
+
+        public const string FinalVerifiedId = "final_verified_id";
+        public const string FinalVerifiedDate = "final_verified_date";
+    }
+}

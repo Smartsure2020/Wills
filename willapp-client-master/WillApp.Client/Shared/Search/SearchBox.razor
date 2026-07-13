@@ -1,0 +1,8 @@
+﻿<div class="search__container">
+    <input class="search__input" type="text" placeholder="Search..."
+           @bind-value="SearchBoxText" @bind-value:event="oninput"
+           @onkeypress="SearchByKeyPress" />
+    <button type="button" class="search__btn" @onclick="Search">
+        <i class="search__icon oi oi-magnifying-glass" />
+    </button>
+</div>

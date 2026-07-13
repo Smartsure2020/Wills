@@ -1,0 +1,40 @@
+﻿<div class="flex justify-center items-center card-bg w-[24rem] h-[13rem] rounded-xl overflow-hidden"
+     @onclick="() => _navigator.GoToCustomerProfile(CustomerData.Id)">
+    <div class="bg-white w-[22rem] h-[11rem] rounded-xl">
+        <div class="flex flex-col gap-4 p-5 overflow-hidden">
+            <div class="flex gap-4">
+                <div class="flex flex-col gap-8 items-center">
+                    <img src="@IconProvider.Man" class="max-w-[4rem] rounded-full img-border cursor-pointer" />
+                    <i class="ri-menu-line p-2 hover:bg-slate-200 rounded-md cursor-pointer"></i>
+                </div>
+
+                <div class="relative flex flex-col gap-5">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xl font-extrabold roboto text-slate-700 tracking-wide">
+                            @(CustomerData.FirstName + " " + CustomerData.LastName)
+                        </label>
+                        <label class="w-fit px-2 py-1 designation-bg text-xs text-white quicksand tracking-wider font-bold rounded-md">
+                            Acc. 876225
+                        </label>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-2 ">
+                            <a>
+                                <img src="@IconProvider.BlueMail" class="w-5 card-bg p-1 rounded-md cursor-pointer" />
+                            </a>
+                            <label class="w-48 text-xs text-gray-500 tw-ft-poppins cursor-pointer truncate">
+                                @CustomerData.Email
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <img src="@IconProvider.Phone" class="w-5 card-bg p-1 rounded-md cursor-pointer" alt=""/>
+                            <label class="text-xs text-gray-500 tw-ft-poppins cursor-pointer">
+                                @CustomerData.ContactNumber
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

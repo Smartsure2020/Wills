@@ -1,0 +1,33 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using WillApp.Server.DataAccess.Entities;
+
+namespace WillApp.Server.DataAccess.Contexts;
+
+public interface IApplicationDbContext
+{
+    DbSet<Account> Account { get; }
+    DbSet<AccountType> AccountType { get; }
+    DbSet<CalculationItem> CalculationItem { get; }
+    DbSet<CalculationItemType> CalculationItemType { get; }
+    DbSet<Country> Country { get; }
+    DbSet<Customer> Customer { get; }
+    DbSet<CustomerRelation> CustomerRelation { get; }
+    DbSet<Document> Document { get; }
+    DbSet<DocumentTemplate> DocumentTemplate { get; }
+    DbSet<DocumentVersion> DocumentVersion { get; }
+    DbSet<Flow> Flow { get; }
+    DbSet<FlowControl> FlowControl { get; }
+    DbSet<FlowControlItem> FlowControlItem { get; }
+    DbSet<FlowItem> FlowItem { get; }
+    DbSet<FlowItemDocument> FlowItemDocument { get; }
+    DbSet<FlowType> FlowType { get; }
+    DbSet<MaritalStatus> MartialStatus { get; }
+    DbSet<MailEntity> Mail { get; }
+    DbSet<Relation> Relation { get; }
+    DbSet<RelationType> RelationType { get; }
+    DbSet<Wishes> Wishes { get;  }
+
+    DatabaseFacade Database { get; }
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

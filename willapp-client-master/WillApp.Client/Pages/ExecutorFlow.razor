@@ -1,0 +1,21 @@
+﻿@page "/flows/executor"
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<header class="flex justify-between mb-4">
+    <div class="flex items-center gap-3">
+        <ResetFilterButton />
+        <SearchBox />
+    </div>
+</header>
+
+
+<div class="flex flex-wrap gap-5">
+    @foreach (var item in OpenFlows.Items)
+    {
+        <ExecutorCardItem FlowInfo="@item"/>
+    }
+</div>
+
+
+

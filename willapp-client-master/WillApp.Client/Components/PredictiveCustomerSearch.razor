@@ -1,0 +1,27 @@
+﻿
+<main class="flex flex-col">
+    <div class="flex gap-2">
+        <div class="relative high-z">
+            <input type="text"
+                   class="w-full text-sm rounded-md"
+                   placeholder="Type to start searching"
+                   @bind-value="@SearchText"
+                   @oninput="OnFill"
+                   @onkeydown="OnKeyDown"
+            />
+
+            <div class="option-container absolute bg-slate-100 flex flex-col w-full max-h-44 overflow-y-auto text-black" @ref="optionContainerRef">
+                @foreach (var (item, index) in Options.Select((item, index) => (item, index)))
+                {
+                <button @onclick="@(() => OnSelection(item.Id, (item.FirstName + " " + item.LastName)))"
+                        class="@((selectedIndex == index) ? "option-button selected" : "option-button") p-0 m-0 text-left bg-transparent hover:bg-slate-300">
+                        <span class="flex-item text-sm px-2 tw-ft-barlow py-1 w-full">
+                            @(item.FirstName + " " + item.LastName)
+                        </span>
+                </button>
+                }
+            </div>
+
+        </div>
+    </div>
+</main>

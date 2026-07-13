@@ -1,0 +1,9 @@
+﻿<button class="bg-inherit text-red-500 rounded-md px-2 text-xl cursor-pointer" title="Clear all filters..."
+        @onclick="async () => await OnResetClick.InvokeAsync()">
+    <img src="@IconProvider.ClearFilter" class="w-7" />
+</button>
+
+@code {
+    [Parameter] public EventCallback OnResetClick { get; set; }
+}
+

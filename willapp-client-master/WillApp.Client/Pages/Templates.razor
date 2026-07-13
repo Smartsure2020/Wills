@@ -1,0 +1,87 @@
+﻿@page "/templates"
+
+ <header class="flex items-center gap-2 mb-2">
+        @if (ParentDocument.ParentId != 0)
+        {
+            <button class="px-3 py-1 rounded-md hover:bg-gray-100"
+                    @onclick="ClearPreviousDocs">
+                <i class="ri-arrow-left-line"></i>
+            </button>
+
+            @foreach (var item in PreviousParents)
+            {
+                <button class="flex items-center p-1 rounded-md hover:bg-gray-100"
+                        @onclick="() => GoToParent(item.ParentId)">
+                    <i class="ri-arrow-left-s-line"></i>
+                    <span class="px-3 rounded-md hover:bg-gray-100">@item.Parent</span>
+                </button>
+            }
+        }
+
+        <button class="flex items-center gap-2 bg-gray-800 text-white text-xs px-6 py-1 rounded-md ml-auto"
+                        @onclick="AddItem">
+            <i class="ri-user-add-line"></i>
+            Add
+        </button>
+    </header>
+
+<div class="bg-white shadow-medium rounded w-full">
+
+    <table class="table-fixed border-collapse min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-800 sticky top-0 z-10">
+        <tr>
+            <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider"></th>
+            <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Name</th>
+            <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Date Created</th>
+            <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider"></th>
+        </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+        @foreach (var item in ParentDocument.Documents)
+        {
+            <tr class="text-sm">
+                <td class="px-2 py-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border text-center cursor-pointer">
+                    <button class="bg-transparent"
+                            @onclick="() => FetchDocumentAsync(item.Id)">
+                        <img src="@IconProvider.Folder" class="w-6"/>
+                    </button>
+                </td>
+                <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer">
+                    <button class="bg-transparent"
+                            @onclick="() => FetchDocumentAsync(item.Id)">
+                        @item.DocumentName
+                    </button>
+                </td>
+                <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                    @item.DateCreated.ToString("dd MMM yyyy")
+                </td>
+                 <td class="px-2 py-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border text-center cursor-pointer">
+                    <button class="bg-red-500 text-white px-4 rounded-md"
+                            @onclick="() => RemoveAsync(item.Id)">
+                        Remove
+                    </button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<BasicModal Title="Add Document"
+            IsOpen="@_addModal"
+            OnClose="@(() => ComponentService.SwitchState(ref _addModal))">
+    <Content>
+        @if (_addModal)
+        {
+            <section class="flex flex-col gap-5 w-[400px]">
+                <div class="flex gap-3">
+                    <GreenLabel Text="Folder Name" Width="w-34" />
+                    <input type="text" @bind-value="@_documentName" />
+                </div>
+
+                <SubmitOrCancelButton OnSubmitClick="AddItemAsync"
+                                      OnCancelClick="@(() => ComponentService.SwitchState(ref _addModal))"/>
+            </section>
+        }
+    </Content>
+</BasicModal>

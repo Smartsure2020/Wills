@@ -1,0 +1,46 @@
+﻿@page "/customer/list"
+
+<PageTitle>Customers</PageTitle>
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<main class="flex flex-col gap-2">
+
+    <header class="desktop-only flex justify-between">
+        <div class="flex items-center gap-3">
+            <ResetFilterButton OnResetClick="ResetFilters"/>
+            <SearchBox OnSearch="OnSearch"/>
+            <Pager PageNumber="@CustomerItems.PageIndex"
+                   TotalPages="@CustomerItems.TotalPages"
+                   OnStep="OnPageChange"
+                   OnJump="OnPageChange"/>
+        </div>
+
+        <button class="flex items-center gap-2 bg-gray-800 text-white text-xs px-6 rounded-md"
+                @onclick="() => _navigator.GoToCustomerCreate()">
+            <i class="ri-user-add-line"></i>
+            Add
+        </button>
+    </header>
+
+    <header class="mobile-only flex flex-col gap-2">
+        <button class="self-end flex items-center gap-2 bg-gray-800 text-white text-xs px-6 py-1 rounded-md"
+                @onclick="() => _navigator.GoToCustomerCreate()">
+            <i class="ri-user-add-line"></i>
+            Add
+        </button>
+
+        <div class="flex items-center gap-3">
+            <ResetFilterButton />
+            <SearchBox />
+        </div>
+    </header>
+
+    <section class="flex flex-wrap content-start gap-4 overflow-h-2xl overflow-y-auto">
+        @foreach (var item in CustomerItems.Items)
+        {
+            <CustomerCard CustomerData="item" />
+        }
+    </section>
+
+</main>

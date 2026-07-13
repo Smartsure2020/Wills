@@ -1,0 +1,23 @@
+﻿<select id="@ElementId" class="outline-0 pl-1 pr-2 py-1 rounded-lg tw-ft-quicksand border-sky-100 text-blue-800 shadow-sm @CssClass"
+        value="@Selected" @onchange="SelectChanged">
+    @if (!string.IsNullOrWhiteSpace(InitialOption))
+    {
+        <option value="@InitialOptionValue">@InitialOption</option>
+    }
+    @Options
+</select>
+
+@code {
+    [Parameter] public string InitialOptionValue { get; set; }
+    [Parameter] public string InitialOption { get; set; }
+    [Parameter] public RenderFragment Options { get; set; }
+    [Parameter] public string ElementId { get; set; }
+    [Parameter] public string Selected { get; set; }
+    [Parameter] public string CssClass { get; set; }
+    [Parameter] public EventCallback<string> OnSelectionChange { get; set; }
+
+    int _initialOption = 0;
+
+    private async Task SelectChanged(ChangeEventArgs args)
+        => await OnSelectionChange.InvokeAsync(args.Value.ToString());
+}

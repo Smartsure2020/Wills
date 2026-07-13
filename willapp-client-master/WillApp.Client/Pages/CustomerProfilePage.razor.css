@@ -1,0 +1,124 @@
+﻿
+
+.img-border {
+    background: #FFF border-box;
+    border: 4px solid transparent;
+    border-radius: 50px;
+}
+
+.fixed-w {
+    width: 350px;
+}
+
+table {
+    width: 100%;
+}
+
+
+
+table tr td {
+    padding: .5rem;
+    border-bottom: 1px solid rgb(229 231 235);
+}
+
+.calc-table {
+    width: fit-content; /* Adjusts to the content width */
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-collapse: collapse; /* Collapses borders between cells */
+    background: rgb(241, 245, 249); /* Light background for the table */
+}
+
+.calc-table th,
+.calc-table td {
+    line-height: 25px;
+    padding: 0 3rem; /* Padding left and right */
+    border: 1px solid black; /* Uniform border for all cells */
+    vertical-align: top; /* Aligns content at the top of the cells */
+}
+
+/* Optional Header Emphasis */
+.calc-table thead th {
+    border-bottom: 2px solid black; /* Thicker bottom border for the header */
+}
+
+.calc-table input[type="text"] {
+    border: none;
+    width: calc(100% - 2rem); /* Adjust width for padding */
+    background: none;
+    font-size: inherit;
+    font-family: inherit;
+    color: inherit;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    text-align: left; /* Align text inside the input field */
+}
+
+.calc-table input[type="text"]:focus {
+    outline: none; /* Removes focus outline */
+}
+
+.font-bold {
+    font-weight: bold;
+}
+
+.long-table {
+    font-size: .8rem;
+    font-weight: 600;
+    width: fit-content; /* or width: 100% if you prefer the table to fill the container */
+    border-collapse: collapse; /* Merge borders between cells */
+    background: rgb(241 245 249);
+}
+
+.long-table td:first-of-type {
+    line-height: 25px;
+    width: 380px; /* Set the width of each cell explicitly */
+    border: 1px solid black; /* Set uniform borders for all cells */
+    padding: 0 0.5rem; /* Adjust padding as needed */
+}
+
+.long-table td:last-of-type {
+    width: 120px; /* Set the width of each cell explicitly */
+    border: 1px solid black; /* Set uniform borders for all cells */
+    padding: 0 0.5rem; /* Adjust padding as needed */
+}
+
+.mobile-only {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .truncate-single-line {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .desktop-only {
+        display: none;
+    }
+
+    .mobile-only {
+        display: flex;
+    }
+
+    .doc-table {
+        font-size: .5rem;
+    }
+}
+
+
+@media (max-width: 866px) and (orientation: landscape) {
+    .desktop-only {
+        display: none;
+    }
+
+    .mobile-only {
+        display: flex;
+    }
+}
+

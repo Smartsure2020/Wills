@@ -1,0 +1,6 @@
+@WillApp.Server_HostAddress = http://localhost:5227
+
+GET {{WillApp.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

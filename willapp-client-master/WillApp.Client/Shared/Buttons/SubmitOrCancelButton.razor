@@ -1,0 +1,20 @@
+﻿<div class="flex gap-2 mt-2">
+    <button type="submit"
+            id="currentBtn"
+            class="w-3/4 flex items-center justify-center gap-2 quicksand tracking-wider bg-blue-500 rounded-md text-white py-1"
+            @onclick="async () => await OnSubmitClick.InvokeAsync()">
+        <i class="ri-send-plane-fill"></i>
+        @SubmitText
+    </button>
+
+    <button class="w-1/4 bg-red-400 rounded-md text-white py-1"
+            @onclick="async () => await OnCancelClick.InvokeAsync()">
+        <i class="ri-close-circle-fill"></i>
+    </button>
+</div>
+
+@code {
+    [Parameter] public string SubmitText { get; init; } = "Submit";
+    [Parameter] public EventCallback OnSubmitClick { get; set; }
+    [Parameter] public EventCallback OnCancelClick { get; set; }
+}

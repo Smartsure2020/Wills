@@ -1,0 +1,584 @@
+﻿@page "/customer/profile/{CustomerId:int}"
+@using WillApp.Client.Core
+
+<PageTitle>Profile</PageTitle>
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<main class="flex flex-col gap-8 quicksand w-full py-4">
+
+<header class="desktop-only flex justify-between mr-10">
+    <div class="flex flex-wrap items-center gap-6">
+        @if (!CurrentIdentity.IsCustomer)
+        {
+            <GreenLabel Text="Responsible Broker" Width="w-fit" />
+
+            <DropdownLightAccount Selected="@Customer.Broker"
+                                  OnSelectionChange="OnAccountSelected">
+                <Options>
+                    @foreach (var item in Accounts.Items)
+                    {
+                        <option value="@item.AccountId">@(item.FirstName + " " + item.LastName)</option>
+                    }
+                </Options>
+            </DropdownLightAccount>
+            <button class="bg-blue-400 text-white rounded-md px-3 nunito"
+                    @onclick="ReassignBroker">
+                Change Broker
+            </button>
+        }
+        else
+        {
+
+        }
+    </div>
+
+    @if (!CurrentIdentity.IsCustomer)
+    {
+        <button class="flex items-center gap-2 bg-gray-800 text-white rounded-md px-3 nunito"
+                @onclick="@(() => _componentService.SwitchState(ref _showCalculation))">
+            <i class="ri-calculator-fill"></i>
+            Estate Calculation
+        </button>
+    }
+</header>
+
+<header class="mobile-only -mt-6 flex flex-col gap-2 justify-between mr-10">
+
+    <div class="flex flex-col mb-2">
+        <span class="text-lg">@(Customer.FirstName + " " + Customer.LastName)</span>
+        <span>@Customer.Email</span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-6">
+        @if (!CurrentIdentity.IsCustomer)
+        {
+            <DropdownLightAccount Selected="@Customer.Broker"
+                                  OnSelectionChange="OnAccountSelected">
+                <Options>
+                    @foreach (var item in Accounts.Items)
+                    {
+                        <option value="@item.AccountId">@(item.FirstName + " " + item.LastName)</option>
+                    }
+                </Options>
+            </DropdownLightAccount>
+            <button class="bg-blue-400 text-white rounded-md px-3 nunito"
+                    @onclick="ReassignBroker">
+                Change Broker
+            </button>
+
+        }
+        else
+        {
+
+        }
+    </div>
+
+    @if (!CurrentIdentity.IsCustomer)
+    {
+        <button class="mt-3 flex justify-center items-center gap-2 bg-gray-800 text-white rounded-md py-1 px-3 nunito"
+                @onclick="@(() => _componentService.SwitchState(ref _showCalculation))">
+            <i class="ri-calculator-fill"></i>
+            Estate Calculation
+        </button>
+    }
+</header>
+
+@if (_showCalculation)
+{
+    <Calculator CustomerId="@CustomerId" />
+}
+
+<section class="flex gap-10 w-full">
+        <div class="desktop-only flex flex-col justify-evenly items-center bg-gray-800 text-white px-16 rounded">
+            <div class="flex flex-col gap-2">
+                <img src="@IconProvider.Man" class="max-w-[5rem] rounded-full img-border cursor-pointer" alt=""/>
+            </div>
+
+            <div class="flex flex-col gap-2 quicksand">
+                <span class="self-center text-lg">@(Customer.FirstName + " " + Customer.LastName)</span>
+                <a class="text-white hover underline">
+                    <a href="mailto:@Customer.Email" class="text-md no-underline text-white">@Customer.Email</a>
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-medium rounded w-full">
+            <table>
+                <tbody>
+                    <tr>
+                        <td>Full name</td>
+                        <td>@(Customer.FirstName + " " + Customer.LastName)</td>
+                    </tr>
+                    <tr>
+                        <td>Title</td>
+                        <td>@Customer.Title</td>
+                    </tr>
+                    <tr>
+                        <td>Contact Number</td>
+                        <td>@Customer.ContactNumber</td>
+                    </tr>
+                    <tr>
+                        <td>ID Number</td>
+                        <td>@Customer.IDNumber</td>
+                    </tr>
+                    <tr>
+                        <td>Date Of Birth</td>
+                        <td>@(Customer.DateOfBirth.ToString("dd-MMM-yyyy"))</td>
+                    </tr>
+                    <tr>
+                        <td>Citizenship</td>
+                        <td>@Customer.Country</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="flex flex-col gap-2">
+
+
+
+        <header class="flex flex-col">
+            <div class="flex items-center gap-2">
+                @if (_moveState)
+                {
+                    <div class="desktop-only mr-3">
+                        <button class="text-xs bg-rose-400 text-rose-800 rounded-md px-3 font-semibold"  @onclick="CancelMove">
+                            Cancel Move
+                        </button>
+                        <button class="text-xs bg-emerald-400 text-emerald-900 rounded-md px-3 font-semibold" @onclick="MoveDocumentsAsync">
+                            Complete Move
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <button class="desktop-only w-fit bg-sky-400 text-white rounded-md px-3 font-semibold mr-3" @onclick="@(() => _moveState = !_moveState)">
+                        Move Documents
+                    </button>
+                }
+
+                @if (ParentDocument.ParentId != 0)
+                {
+                    <button class="px-3 py-1 rounded-md hover:bg-gray-100"
+                            @onclick="ClearPreviousDocs">
+                        <i class="ri-arrow-left-line"></i>
+                    </button>
+
+                    @foreach (var item in PreviousParents)
+                    {
+                        <button class="flex items-center p-1 rounded-md hover:bg-gray-100"
+                                @onclick="() => GoToParent(item.ParentId)">
+                            <i class="ri-arrow-left-s-line"></i>
+                            <span class="px-3 rounded-md hover:bg-gray-100">@item.Parent</span>
+                        </button>
+                    }
+                }
+                else
+                {
+                    <span class="opacity-0">TEST</span>
+                }
+            </div>
+        </header>
+
+        <div class="bg-white shadow-medium rounded w-full">
+            <table class="table-fixed border-collapse min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-800 sticky top-0 z-10">
+                <tr>
+                    <th scope="col" class="desktop-only sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider"></th>
+                    <th scope="col" class="mobile-text sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Name</th>
+                    @* <th scope="col" class="desktop-only top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Version</th> *@
+                    <th scope="col" class="desktop-only sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Password</th>
+                    <th scope="col" class="desktop-only sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Modified By</th>
+                    <th scope="col" class="desktop-only sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Modified</th>
+                    <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">
+                        @if (!CurrentIdentity.IsCustomer)
+                        {
+                            <button class="text-xs bg-white text-gray-800 rounded-md"
+                                    @onclick="() => _componentService.SwitchState(ref _addModalState)">
+                                ADD
+                            </button>
+                        }
+                    </th>
+                </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach (var item in ParentDocument.Documents)
+                    {
+                        <tr class="text-sm @(item.InVault ? "bg-gray-200" : "hover:bg-gray-100")">
+                            <td class="desktop-only px-2 py-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border text-center cursor-pointer">
+                                <div class="flex items-center gap-2">
+                                    @if (_moveState)
+                                    {
+                                        <input type="checkbox" checked="@item.Selected" @onclick="@(() => SetSelected(item))"/>
+                                    }
+                                    @if (item.IsFolder)
+                                    {
+                                    <button @onclick="() => OnDocumentClick(item.Id, item.ParentId)" class="bg-transparent">
+                                        <img src="@IconProvider.Folder" class="w-6" alt=""/>
+                                    </button>
+                                    }
+                                    else
+                                    {
+                                    <button class="bg-transparent"
+                                            @onclick="@(() => Download(item.Id, item.DocumentName))">
+                                        <img src="@IconProvider.PDF" class="w-6" alt="pdf"/>
+                                    </button>
+                                    }
+                                </div>
+
+                            </td>
+
+                            @if (!selectedDocuments.Contains(item.Id))
+                            {
+                                <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer"
+                                    @onclick="@(() => item.IsFolder ? OnDocumentClick(item.Id, item.ParentId) : Download(item.Id, item.DocumentName))">
+                                    <div class="flex items-center gap-2 break-words">
+                                        @if (item.InVault)
+                                        {
+                                            <i class="ri-lock-fill"></i>
+                                        }
+                                        @item.DocumentName
+                                    </div>
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer">
+                                    <div class="flex items-center gap-2 break-words">
+                                        @if (item.InVault)
+                                        {
+                                            <i class="ri-lock-fill"></i>
+                                        }
+                                        @item.DocumentName
+                                    </div>
+                                </td>
+                            }
+
+                            <td class="mobile-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer"
+                                @onclick="@(() => item.IsFolder ? OnDocumentClick(item.Id, item.ParentId) : Download(item.Id, item.DocumentName))">
+                                <div class="flex items-center gap-2">
+                                    @if (item.IsFolder)
+                                    {
+                                        <button>
+                                            <img src="@IconProvider.Folder" class="w-4" alt=""/>
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="bg-transparent"
+                                                @onclick="@(() => Download(item.Id, item.DocumentName))">
+                                            <img src="@IconProvider.PDF" class="w-4" alt="pdf"/>
+                                        </button>
+                                    }
+
+                                    @if (item.InVault)
+                                    {
+                                        <i class="ri-lock-fill"></i>
+                                    }
+                                    <span class="truncate-single-line">@item.DocumentName</span>
+                                </div>
+                            </td>
+
+                            @* <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border"> *@
+                            @*     @if (!item.IsFolder) *@
+                            @*     { *@
+                            @*         <div class="flex items-center gap-2"> *@
+                            @*             @item.VersionNumber *@
+                            @*             <button class="bg-transparent" *@
+                            @*                     @onclick="async () => { await GetVersionHistory(item.Id); _componentService.SwitchState(ref _versionHistoryModalState); }"> *@
+                            @*                 <i class="ri-git-branch-fill"></i> *@
+                            @*             </button> *@
+                            @*         </div> *@
+                            @*     } *@
+                            @* </td> *@
+                            <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border cursor-pointer">
+                                @item.Password
+                            </td>
+                            <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                                @item.CreatedBy
+                            </td>
+                            <td class="desktop-only px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                                @item.DateCreated.ToString("dd MMM yyyy")
+                            </td>
+                            @if (item.IsFolder)
+                            {
+                                <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                                    <button class="desktop-only text-xs bg-rose-300 text-rose-900 rounded-md px-4"
+                                            @onclick="() => RemoveDocument(item.Id, item.ParentId)">
+                                        DELETE
+                                    </button>
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                                    @if (item.InVault)
+                                    {
+                                        @if (ExecutorFlow is null || ExecutorFlow.Id == 0)
+                                        {
+                                            @if (Flow.Items.All(c => c.CheckedDate != null))
+                                            {
+                                                <button class="text-xs text-white bg-gray-800 rounded-md px-4"
+                                                        @onclick="RequestUpdate">
+                                                    Request Update
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="bg-amber-500 text-white px-2 rounded-md text-xs">
+                                                    Update In Progress
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span></span>
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        <button class="desktop-only text-xs bg-rose-300 text-rose-900 rounded-md px-4"
+                                                @onclick="() => RemoveDocument(item.Id, item.ParentId)">
+                                            DELETE
+                                        </button>
+                                        @* <i class="desktop-only ri-menu-line p-2 hover:bg-slate-200 rounded-md cursor-pointer" *@
+                                        @*    @onclick="() => { UpdateRequest.DocumentId = item.Id; _componentService.SwitchState(ref _newVersionModal); }"></i> *@
+                                    }
+
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+<section class="flex gap-4 w-full">
+    <div class="w-[500px] bg-white shadow-medium rounded">
+        <table>
+
+            <tbody>
+            <tr>
+                <td>Language</td>
+                <td>English</td>
+            </tr>
+            <tr>
+                <td>Marital Status</td>
+                <td>@Customer.MaritalStatus</td>
+            </tr>
+            <tr>
+                <td>Smoker Status</td>
+                <td>@(Customer.IsSmoker ? "Smoker" : "Non-Smoker")</td>
+            </tr>
+            <tr>
+                <td>Highest Education</td>
+                <td>@Customer.HighestEducation</td>
+            </tr>
+            <tr>
+                <td>Occupation</td>
+                <td>@Customer.Occupation</td>
+            </tr>
+            <tr>
+                <td>Monthly Income</td>
+                <td>@Customer.MonthlyIncome.ToString("C")</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="desktop-only flex flex-wrap gap-6">
+        @foreach (var relation in Customer.Relations)
+        {
+            <div class="flex flex-col">
+                <div class="w-[500px] bg-white shadow-medium rounded">
+                    <table>
+
+                        <tbody>
+                        <tr>
+                            <td>Relation</td>
+                            <td>@relation.RelationType</td>
+                        </tr>
+                        <tr>
+                            <td>Full Name</td>
+                            <td>@(relation.FirstName + " " + relation.LastName)</td>
+                        </tr>
+                        <tr>
+                            <td>Email</td>
+                            <td>@relation.Email</td>
+                        </tr>
+                        <tr>
+                            <td>Contact No</td>
+                            <td>@relation.ContactNumber</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        }
+
+        @if (!CurrentIdentity.IsCustomer)
+        {
+            <AddButton Text="Add Relation" />
+        }
+    </div>
+
+</section>
+
+<div class="mobile-only flex flex-col gap-2">
+    @if (!CurrentIdentity.IsCustomer)
+    {
+        <AddButton Text="Add Relation" />
+    }
+    <div class="flex flex-wrap gap-6">
+        @foreach (var relation in Customer.Relations)
+        {
+            <div class="flex flex-col">
+                <div class="w-[500px] bg-white shadow-medium rounded">
+                    <table>
+
+                        <tbody>
+                        <tr>
+                            <td>Relation</td>
+                            <td>@relation.RelationType</td>
+                        </tr>
+                        <tr>
+                            <td>Full Name</td>
+                            <td>@(relation.FirstName + " " + relation.LastName)</td>
+                        </tr>
+                        <tr>
+                            <td>Email</td>
+                            <td>@relation.Email</td>
+                        </tr>
+                        <tr>
+                            <td>Contact No</td>
+                            <td>@relation.ContactNumber</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<section class="desktop-only flex flex-wrap gap-3">
+    @if (ExecutorFlow is null || ExecutorFlow.Id == 0)
+    {
+        <FlowItem FlowData="@Flow" OnSubmitComplete="OnFlowUpdated"/>
+    }
+
+    @if (Flow.Items.All(c => c.CheckedDate != null))
+    {
+        @if (ExecutorFlow?.Id != 0)
+        {
+            <ExecutorCardItem FlowInfo="@ExecutorFlow"/>
+        }
+        else
+        {
+            <div class="self-start">
+                @if (!CurrentIdentity.IsCustomer)
+                {
+                    <AddButton Text=" Start Executor Flow" OnClick="OnExecutorFlowClick"/>
+                }
+            </div>
+        }
+    }
+</section>
+
+    @if (Flow.Items.Any(c => c.CheckedDate == null))
+    {
+        <div role="alert" class="alert alert-warning text-sm max-w-[600px]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+            <span>Please note, executor process can only be started when the Change Request above has been completed</span>
+        </div>
+    }
+
+</main>
+
+<span class="bg-sky-100"></span>
+
+<BasicModal Title="Assign Flow"
+            IsOpen="@_assignModalState"
+            OnClose="@(() => _componentService.SwitchState(ref _assignModalState))">
+    <Content>
+        @if (_assignModalState)
+            {
+                <div class="flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                            <DropdownLightAccount InitialOption="Assign To"
+                                                  OnSelectionChange="OnSelected">
+                                <Options>
+                                    @foreach (var item in Accounts.Items)
+                                    {
+                                        <option value="@item.AccountId">@(item.FirstName + " " + item.LastName)</option>
+                                    }
+                                </Options>
+                            </DropdownLightAccount>
+                        </div>
+
+                        <SubmitOrCancelButton OnSubmitClick="StartExecutorFlow"/>
+                </div>
+
+            }
+    </Content>
+</BasicModal>
+
+<BasicModal Title="Add Document"
+            IsOpen="_addModalState"
+            OnClose="@(() => _componentService.SwitchState(ref _addModalState))">
+    <Content>
+        @if (_addModalState)
+        {
+            <section class="flex flex-col gap-5 w-[400px]">
+
+                @if (!AddRequest.IsFolder)
+                {
+                    <div class="flex gap-3">
+                        <GreenLabel Text="Is The Will" Width="w-34" />
+                        <input type="checkbox" @bind-value="@AddRequest.InVault" />
+                    </div>
+                }
+
+
+                @if (!AddRequest.InVault)
+                {
+                    <div class="flex gap-3">
+                        <GreenLabel Text="Is A Folder" Width="w-34" />
+                        <input type="checkbox" @bind-value="@AddRequest.IsFolder" />
+                    </div>
+                }
+
+                @if (AddRequest.IsFolder)
+                {
+                    <div class="flex gap-3">
+                        <GreenLabel Text="Folder Name" Width="w-34" />
+                        <input type="text" @bind-value="@AddRequest.DocumentName" />
+                    </div>
+                }
+
+                @if (!AddRequest.IsFolder)
+                {
+                    <div class="flex flex-col gap-3">
+                        <GreenLabel Text="Document Password" Width="w-fit" />
+                        <input type="text" class="h-6" @bind-value="@AddRequest.Password" placeholder="If the document has a password..." />
+                    </div>
+                }
+
+                @if (!AddRequest.IsFolder)
+                {
+                    <InputFile OnChange="SingleUpload" />
+                }
+
+                <SubmitOrCancelButton OnSubmitClick="AddDocument"
+                                      OnCancelClick="@(() => _componentService.SwitchState(ref _addModalState))"/>
+            </section>
+        }
+    </Content>
+</BasicModal>

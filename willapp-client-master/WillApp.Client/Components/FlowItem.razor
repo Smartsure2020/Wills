@@ -1,0 +1,43 @@
+﻿
+<main class="bg-white w-fit px-16 py-6 rounded-lg">
+    <div class="flex justify-evenly items-center mb-5">
+        <div class="flex items-start gap-6">
+            <span class="bg-emerald-300 text-emerald-900 text-xs px-2 py-1 font-semibold rounded-md h-fit">@FlowData.FlowType</span>
+            <span class="text-xs px-2 py-1 font-semibold rounded-md">Assigned To: @FlowData.AssignedTo</span>
+            <div class="flex flex-col gap-1">
+                <span class="text-xs px-2 py-1 font-semibold rounded-md">Currently: Step @(FlowData.CurrentStage.OrderBy + 1)</span>
+                <span class="text-xs px-2 py-1 font-semibold rounded-md">Total: @FlowData.Items.Count Steps</span>
+            </div>
+        </div>
+    </div>
+
+    <ul class="steps gap-2">
+        @foreach (var item in FlowData.Items)
+        {
+            if (item.CheckedDate is null)
+            {
+                <li data-content="?" class="step cursor-pointer" @onclick="@(() => UpdateStage(item.Id))">
+                    <div class="relative flex flex-col gap-2">
+                        <span>@item.ControlItemLabel</span>
+                        <label class="text-xs bg-gray-200 px-3 rounded-xl">
+                            Waiting...
+                        </label>
+                    </div>
+                </li>
+            }
+            else
+            {
+                <li data-content="✓" class="step step-success cursor-pointer">
+                    <div class="relative flex flex-col gap-2">
+                        <span>@item.ControlItemDescription</span>
+                        <label class="text-xs bg-green-300 px-3 rounded-xl">
+                            @item.CheckedDate?.ToString("dd MMM yyyy")
+                        </label>
+                       <span class="text-sm">@item.Checker</span>
+                    </div>
+                </li>
+            }
+        }
+
+    </ul>
+</main>

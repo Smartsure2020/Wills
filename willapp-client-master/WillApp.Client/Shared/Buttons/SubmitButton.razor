@@ -1,0 +1,10 @@
+﻿
+<button type="submit" class="flex items-center gap-1 px-7 bg-emerald-600 rounded-md text-white"
+        @onclick="async () => await OnSubmitClick.InvokeAsync()">
+    <i class="ri-send-plane-fill"></i>
+    Submit
+</button>
+
+@code {
+    [Parameter] public EventCallback OnSubmitClick { get; set; }
+}

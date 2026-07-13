@@ -1,0 +1,265 @@
+﻿@page "/users/list"
+
+<PageTitle>Administrators</PageTitle>
+
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
+
+<main class="mobile-only flex flex-col gap-3">
+
+    <header class="flex flex-col gap-2">
+        <button class="self-end w-fit py-1 flex items-center gap-2 bg-gray-800 text-white text-xs px-6 rounded-md"
+                @onclick="@OnAddClick">
+            <i class="ri-user-add-line"></i>
+            Add
+        </button>
+
+        <div class="flex items-center gap-3">
+            <ResetFilterButton OnResetClick="ResetFilters"/>
+            <SearchBox OnSearch="OnSearch"/>
+        </div>
+
+        <Pager Css="self-center"
+                PageNumber="@Accounts.PageIndex"
+               TotalPages="@Accounts.TotalPages"
+               OnStep="OnPageChange"
+               OnJump="OnPageChange"/>
+
+    </header>
+
+    <div class="flex items-center gap-6 quicksand font-semibold">
+        <div class="flex items-center gap-2">
+            <div class="h-4 w-4 rounded-full bg-emerald-400"></div>
+            <span>Manage All</span>
+        </div>
+        @* <div class="flex items-center gap-2"> *@
+        @*     <div class="h-4 w-4 rounded-full bg-amber-400"></div> *@
+        @*     <span>Manage Mine</span> *@
+        @* </div> *@
+    </div>
+
+    <section class="flex flex-wrap gap-3">
+        @foreach (var item in Accounts.Items)
+        {
+            <div class="min-w-[300px] flex items-center gap-6 bg-white shadow rounded-md px-4 py-2 nunito">
+                @if (item.ManageAll)
+                {
+                    <div class="h-4 w-4 rounded-full bg-emerald-400"></div>
+                }
+                else
+                {
+                    <div class="h-4 w-4 rounded-full bg-amber-400"></div>
+                }
+                <div class="flex flex-col gap-1">
+                    <span>@(item.FirstName + " " + item.LastName)</span>
+                    <span class="text-sm">@item.Email</span>
+                </div>
+
+                <button class="ml-auto bg-emerald-500 text-white text-xs py-1 px-4 rounded-md"
+                        @onclick="() => OnUpdateClick(item)">
+                    EDIT
+                </button>
+            </div>
+        }
+    </section>
+</main>
+
+<main class="desktop-only flex flex-col gap-3">
+    <header class="flex justify-between">
+        <div class="flex items-center gap-3">
+            <ResetFilterButton OnResetClick="ResetFilters"/>
+            <SearchBox OnSearch="OnSearch"/>
+            <Pager PageNumber="@Accounts.PageIndex"
+                   TotalPages="@Accounts.TotalPages"
+                   OnStep="OnPageChange"
+                   OnJump="OnPageChange"/>
+        </div>
+
+        <button class="flex items-center gap-2 bg-gray-800 text-white text-xs px-6 rounded-md"
+                @onclick="@OnAddClick">
+            <i class="ri-user-add-line"></i>
+            Add
+        </button>
+    </header>
+
+    <div class="bg-white shadow-medium rounded w-full">
+
+        <table class="table-fixed border-collapse min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-800 sticky top-0 z-10">
+            <tr>
+                <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Name</th>
+                <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Email</th>
+                <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Account Type</th>
+                <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider">Manage All</th>
+                <th scope="col" class="sticky top-0 px-2 py-3 text-left text-white text-xs font-medium uppercase tracking-wider"></th>
+            </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+            @foreach (var item in Accounts.Items)
+            {
+                <tr class="text-sm hover:bg-slate-100">
+                    <td class="py-3 px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                        @(item.FirstName + " " + item.LastName)
+                    </td>
+                    <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                        @item.Email
+                    </td>
+                    <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                        @item.AccountType
+                    </td>
+                    <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                        @(item.ManageAll ? "YES" : "NO")
+                    </td>
+                    <td class="px-2 whitespace-nowrap font-medium text-gray-900 tw-ft-poppins tw-tr-border">
+                        <button class="bg-emerald-500 text-white text-xs py-1 px-4 rounded-md"
+                                @onclick="() => OnUpdateClick(item)">
+                            EDIT
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<BasicModal Title="Add broker"
+            IsOpen="@_addModal"
+            OnClose="@OnAddClick">
+    <Content>
+        @if (_addModal)
+        {
+            <EditForm Model="@CreateInternalRequest" OnValidSubmit="CreateIdentityAsync">
+                <DataAnnotationsValidator />
+                <section class="flex flex-col gap-3">
+                    <div class="flex flex-col text-sm">
+                        <ValidationMessage For="@(() => CreateInternalRequest.FirstName)" />
+                        <div class="flex gap-1">
+                            <GreenLabel Text="First Name" Width="w-34"/>
+                            <input type="text" @bind-value="@CreateInternalRequest.FirstName"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col text-sm">
+                        <ValidationMessage For="@(() => CreateInternalRequest.LastName)" />
+                        <div class="flex gap-1">
+                            <GreenLabel Text="Surname" Width="w-34"/>
+                            <input type="text" @bind-value="@CreateInternalRequest.LastName"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col text-sm">
+                        <ValidationMessage For="@(() => CreateInternalRequest.Email)" />
+                        <div class="flex gap-1">
+                            <GreenLabel Text="Email" Width="w-34"/>
+                            <input type="text" @bind-value="@CreateInternalRequest.Email"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col text-sm">
+                        <ValidationMessage For="@(() => CreateInternalRequest.ContactNumber)" />
+                        <div class="flex gap-1">
+                            <GreenLabel Text="Contact No" Width="w-34"/>
+                            <input type="text" @bind-value="@CreateInternalRequest.ContactNumber"/>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col text-sm mt-10">
+                        <div class="flex gap-1">
+                            <GreenLabel Text="System Admin" Width="w-34"/>
+                            <input type="checkbox" @bind-value="@CreateInternalRequest.ManageAll"/>
+                        </div>
+                        <p class="text-red-600 nunito">
+                            * Checking this box allows this user to see all customers
+                        </p>
+                    </div>
+
+                    <div class="flex gap-2 mt-2">
+                        <button type="submit"
+                                id="currentBtn"
+                                class="w-3/4 tw-ft-quicksand tracking-wider bg-blue-500 rounded-md text-white py-1">
+                            Submit
+                        </button>
+
+                        <button type="button"
+                                class="w-1/4 bg-red-400 rounded-md text-white py-1"
+                                @onclick="OnAddClick">
+                            <i class="ri-close-circle-fill"></i>
+                        </button>
+                    </div>
+                </section>
+            </EditForm>
+        }
+    </Content>
+</BasicModal>
+
+<BasicModal Title="Update broker"
+            IsOpen="@_updateModal"
+            OnClose="@(() =>  ComponentService.SwitchState(ref _updateModal))">
+    <Content>
+        @if (_updateModal)
+        {
+        <EditForm Model="@SelectedAccount" OnValidSubmit="UpdateIdentityAsync">
+            <DataAnnotationsValidator />
+            <section class="flex flex-col gap-3">
+                <div class="flex flex-col text-sm">
+                    <ValidationMessage For="@(() => SelectedAccount.FirstName)" />
+                    <div class="flex gap-1">
+                        <GreenLabel Text="First Name" Width="w-34"/>
+                        <input type="text" @bind-value="@SelectedAccount.FirstName"/>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-sm">
+                    <ValidationMessage For="@(() => SelectedAccount.LastName)" />
+                    <div class="flex gap-1">
+                        <GreenLabel Text="Surname" Width="w-34"/>
+                        <input type="text" @bind-value="@SelectedAccount.LastName"/>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-sm">
+                    <ValidationMessage For="@(() => SelectedAccount.Email)" />
+                    <div class="flex gap-1">
+                        <GreenLabel Text="Email" Width="w-34"/>
+                        <input type="text" @bind-value="@SelectedAccount.Email"/>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-sm">
+                    <ValidationMessage For="@(() => SelectedAccount.ContactNumber)" />
+                    <div class="flex gap-1">
+                        <GreenLabel Text="Contact No" Width="w-34"/>
+                        <input type="text" @bind-value="@SelectedAccount.ContactNumber"/>
+                    </div>
+                </div>
+
+                <div class="flex flex-col text-sm mt-10">
+                    <div class="flex gap-1">
+                        <GreenLabel Text="System Admin" Width="w-34"/>
+                        <input type="checkbox" checked="@SelectedAccount.ManageAll" @bind-value="@SelectedAccount.ManageAll"/>
+                    </div>
+                    <p class="text-red-600 nunito">
+                        * Checking this box allows this user to see all customers
+                    </p>
+                </div>
+
+                <div class="flex gap-2 mt-2">
+                    <button type="submit"
+                            id="currentBtn"
+                            class="w-3/4 tw-ft-quicksand tracking-wider bg-blue-500 rounded-md text-white py-1">
+                        Submit
+                    </button>
+
+                    <button type="button"
+                            class="w-1/4 bg-red-400 rounded-md text-white py-1"
+                            @onclick="@(() => ComponentService.SwitchState(ref _updateModal))">
+                        <i class="ri-close-circle-fill"></i>
+                    </button>
+                </div>
+            </section>
+        </EditForm>
+        }
+    </Content>
+</BasicModal>
+
+

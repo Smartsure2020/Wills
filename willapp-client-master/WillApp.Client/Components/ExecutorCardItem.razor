@@ -1,0 +1,18 @@
+﻿
+
+<main class="flex flex-wrap gap-6" @onclick="@(() => Navigator.GoToExecutorFlowItem(FlowInfo.Id))">
+    <section class="flex flex-col gap-6 bg-white p-6 rounded-lg">
+        <div class="flex items-center gap-6">
+            <span class="bg-rose-300 text-rose-900 text-xs px-2 py-1 font-semibold rounded-md">Executor</span>
+            <span class="text-xs px-2 py-1 font-semibold rounded-md">Assigned To: @FlowInfo.AssignedTo</span>
+        </div>
+        <div class="w-[300px] flex flex-col gap-1 bg-emerald-100 p-3 rounded-md">
+            <span class="self-start font-semibold">@(FlowInfo.CurrentStage.OrderBy + 1). @FlowInfo.CurrentStage.ControlItemLabel</span>
+            <span class="self-start text-sm">@FlowInfo.CurrentStage.ControlItemDescription</span>
+            <div class="flex items-center justify-between mt-2">
+                <span class="text-sm">@FlowInfo.DateCreated.ToString("dd MMM yyyy")</span>
+                <span class="text-sm">@FlowInfo.CreatedBy</span>
+            </div>
+        </div>
+    </section>
+</main>
