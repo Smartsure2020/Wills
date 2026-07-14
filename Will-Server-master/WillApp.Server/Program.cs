@@ -48,21 +48,40 @@ public class Program
             });
         });
 
+        var isRecovery = builder.Environment.IsEnvironment("Recovery");
+        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+            ?? builder.Configuration["WILLAPP_CORS_ALLOWED_ORIGINS"]?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
         builder.Services.AddCors(options =>
         {
             options.AddPolicy(corsPolicy,
-                builder => builder.WithOrigins(
-                        "https://localhost:7257",
-                        "https://localhost:7237",
-                        "https://elevateprotector.online",
-                        "https://www.elevateprotector.online",
-                        "https://coreapi.elevateprotector.online",
-                        "https://db.elevateprotector.online")
-                    .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
-                    .AllowAnyHeader()
-                    .SetIsOriginAllowedToAllowWildcardSubdomains()
-                    .SetIsOriginAllowed(origin => true)
-                    .AllowCredentials());
+                policyBuilder =>
+                {
+                    if (isRecovery)
+                    {
+                        policyBuilder.WithOrigins(allowedOrigins is { Length: > 0 }
+                                ? allowedOrigins
+                                : ["http://localhost:5080"])
+                            .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+                            .AllowAnyHeader()
+                            .AllowCredentials();
+
+                        return;
+                    }
+
+                    policyBuilder.WithOrigins(
+                            "https://localhost:7257",
+                            "https://localhost:7237",
+                            "https://elevateprotector.online",
+                            "https://www.elevateprotector.online",
+                            "https://coreapi.elevateprotector.online",
+                            "https://db.elevateprotector.online")
+                        .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+                        .AllowAnyHeader()
+                        .SetIsOriginAllowedToAllowWildcardSubdomains()
+                        .SetIsOriginAllowed(origin => true)
+                        .AllowCredentials();
+                });
         });
 
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -102,7 +121,10 @@ public class Program
         app.MapHealthChecks("/readyz");
         app.UseRouting();
         app.UseCors(corsPolicy);
-        app.UseHttpsRedirection();
+        if (!app.Environment.IsEnvironment("Recovery"))
+        {
+            app.UseHttpsRedirection();
+        }
         app.UseAuthentication();
         app.UseExceptionHandler();
         app.UseAuthorization();

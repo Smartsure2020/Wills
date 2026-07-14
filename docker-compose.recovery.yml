@@ -1,0 +1,140 @@
+name: willapp-recovery
+
+services:
+  postgres-app:
+    image: postgres:16.9-alpine3.22
+    environment:
+      POSTGRES_DB: ${WILLAPP_APP_DB_NAME:-willapp_recovery}
+      POSTGRES_USER: ${WILLAPP_APP_DB_USER:-willapp_recovery}
+      POSTGRES_PASSWORD: ${WILLAPP_APP_DB_PASSWORD:-willapp_recovery_password}
+    volumes:
+      - postgres_app_data:/var/lib/postgresql/data
+    networks:
+      - recovery-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  postgres-keycloak:
+    image: postgres:16.9-alpine3.22
+    environment:
+      POSTGRES_DB: ${WILLAPP_KEYCLOAK_DB_NAME:-keycloak_recovery}
+      POSTGRES_USER: ${WILLAPP_KEYCLOAK_DB_USER:-keycloak_recovery}
+      POSTGRES_PASSWORD: ${WILLAPP_KEYCLOAK_DB_PASSWORD:-keycloak_recovery_password}
+    volumes:
+      - postgres_keycloak_data:/var/lib/postgresql/data
+    networks:
+      - recovery-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    command: ["start-dev"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres-keycloak
+      KC_DB_URL_DATABASE: ${WILLAPP_KEYCLOAK_DB_NAME:-keycloak_recovery}
+      KC_DB_USERNAME: ${WILLAPP_KEYCLOAK_DB_USER:-keycloak_recovery}
+      KC_DB_PASSWORD: ${WILLAPP_KEYCLOAK_DB_PASSWORD:-keycloak_recovery_password}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${WILLAPP_KEYCLOAK_ADMIN_USER:-recovery-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${WILLAPP_KEYCLOAK_ADMIN_PASSWORD:-recovery-admin-password}
+    ports:
+      - "${WILLAPP_KEYCLOAK_PORT:-8081}:8080"
+    depends_on:
+      postgres-keycloak:
+        condition: service_healthy
+    networks:
+      - recovery-internal
+      - recovery-browser
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec '</dev/tcp/127.0.0.1/8080'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "${WILLAPP_MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${WILLAPP_MAILPIT_UI_PORT:-8025}:8025"
+    networks:
+      - recovery-internal
+      - recovery-browser
+
+  api:
+    build:
+      context: ./Will-Server-master
+      dockerfile: Dockerfile.recovery
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Recovery}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+      WILLAPP_DB_CONNECTION: Host=postgres-app;Database=${WILLAPP_APP_DB_NAME:-willapp_recovery};Username=${WILLAPP_APP_DB_USER:-willapp_recovery};Password=${WILLAPP_APP_DB_PASSWORD:-willapp_recovery_password}
+      WILLAPP_CORS_ALLOWED_ORIGINS: ${WILLAPP_CORS_ALLOWED_ORIGINS:-http://localhost:5080}
+      MailSettings__Host: ${WILLAPP_SMTP_HOST:-mailpit}
+      MailSettings__Port: ${WILLAPP_SMTP_PORT:-1025}
+      MailSettings__DisplayName: Elevate Protector Recovery
+      MailSettings__Mail: ${WILLAPP_MAIL_FROM:-recovery@example.local}
+      MailSettings__Username: ""
+      MailSettings__Password: ""
+      AwsConfiguration__AWSAccessKey: ""
+      AwsConfiguration__AWSSecretKey: ""
+    ports:
+      - "${WILLAPP_API_PORT:-5081}:8080"
+    depends_on:
+      postgres-app:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      - recovery-internal
+      - recovery-browser
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/readyz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./willapp-client-master
+      dockerfile: Dockerfile.recovery
+    ports:
+      - "${WILLAPP_FRONTEND_PORT:-5080}:80"
+    depends_on:
+      api:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    networks:
+      - recovery-browser
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+networks:
+  recovery-internal:
+    internal: true
+  recovery-browser:
+
+volumes:
+  postgres_app_data:
+  postgres_keycloak_data:

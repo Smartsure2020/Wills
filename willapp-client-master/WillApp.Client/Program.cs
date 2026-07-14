@@ -33,8 +33,14 @@ public class Program
         {
             builder.Services.AddOidcAuthentication(options =>
             {
+#if RECOVERY_LOCAL
+                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-recovery";
+                options.ProviderOptions.RedirectUri = "http://localhost:5080/authentication/login-callback";
+                options.ProviderOptions.PostLogoutRedirectUri = "http://localhost:5080/";
+#else
                 options.ProviderOptions.Authority = "https://auth.ojave.com/realms/elevate-protector";
                 options.ProviderOptions.RedirectUri = "https://localhost:7237/authentication/login-callback";
+#endif
                 options.ProviderOptions.ClientId = "elevate-web";
                 options.ProviderOptions.ResponseType = "code";
             });
@@ -43,8 +49,14 @@ public class Program
         {
             builder.Services.AddOidcAuthentication(options =>
             {
+#if RECOVERY_LOCAL
+                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-recovery";
+                options.ProviderOptions.RedirectUri = "http://localhost:5080/authentication/login-callback";
+                options.ProviderOptions.PostLogoutRedirectUri = "http://localhost:5080/";
+#else
                 options.ProviderOptions.Authority = "https://auth.ojave.com/realms/elevate-protector";
                 options.ProviderOptions.RedirectUri = "https://elevateprotector.online/authentication/login-callback";
+#endif
                 options.ProviderOptions.ClientId = "elevate-web";
                 options.ProviderOptions.ResponseType = "code";
             });
