@@ -19,20 +19,24 @@ public sealed partial class CustomerListPage
     CustomersListRequest Request { get; set; } = new();
 
     PagedList<CustomerDto> CustomerItems { get; set; } = new();
+    private bool _hasLoaded;
+    private string? _loadError;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
             await FetchDataAsync();
         }
         catch (Exception ex)
         {
-
+            _loadError = "Customers could not be loaded from the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }
@@ -46,24 +50,40 @@ public sealed partial class CustomerListPage
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
 
             Request.SearchText = searchText;
             await FetchDataAsync();
         }
         catch (Exception e)
         {
-
+            _loadError = "Customer search could not be completed against the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }
 
     private async Task OnPageChange(int pageNumber)
     {
-        Request.PageNumber = pageNumber;
-        await FetchDataAsync();
+        try
+        {
+            LoadingHandler.StartLoading();
+            _loadError = null;
+            Request.PageNumber = pageNumber;
+            await FetchDataAsync();
+        }
+        catch (Exception)
+        {
+            _loadError = "Customers could not be loaded from the local recovery API.";
+        }
+        finally
+        {
+            _hasLoaded = true;
+            LoadingHandler.StopLoading();
+        }
     }
 
     private async Task ResetFilters()
@@ -71,16 +91,18 @@ public sealed partial class CustomerListPage
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
 
             Request.SearchText = null;
             await FetchDataAsync();
         }
         catch (Exception e)
         {
-
+            _loadError = "Customers could not be loaded from the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }

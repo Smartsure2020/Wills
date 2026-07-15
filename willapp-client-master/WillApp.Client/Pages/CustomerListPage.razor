@@ -1,4 +1,4 @@
-﻿@page "/customer/list"
+@page "/customer/list"
 
 <PageTitle>Customers</PageTitle>
 
@@ -37,9 +37,22 @@
     </header>
 
     <section class="flex flex-wrap content-start gap-4 overflow-h-2xl overflow-y-auto">
-        @foreach (var item in CustomerItems.Items)
+        @if (!string.IsNullOrWhiteSpace(_loadError))
         {
-            <CustomerCard CustomerData="item" />
+            <div class="w-full bg-white rounded shadow px-4 py-3 text-sm text-red-600">@_loadError</div>
+        }
+        else if (_hasLoaded && !CustomerItems.Items.Any())
+        {
+            <div class="w-full bg-white rounded shadow px-4 py-3 text-sm text-gray-600">
+                No customers exist in this fresh local recovery database.
+            </div>
+        }
+        else
+        {
+            foreach (var item in CustomerItems.Items)
+            {
+                <CustomerCard CustomerData="item" />
+            }
         }
     </section>
 

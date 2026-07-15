@@ -1,12 +1,13 @@
-﻿<div id="clp" class="loading__container flex justify-center items-center w-fit bg-transparent @CssShowLoadingPanel">
-    <div class="dialog-modal flex justify-center items-center bg-white w-16 h-16 rounded-full">
-        <span class="loading loading-ring loading-lg text-blue-900"></span>
+@if (IsLoading)
+{
+    <div id="clp" class="loading__container flex justify-center items-center w-fit bg-transparent">
+        <div class="dialog-modal flex justify-center items-center bg-white w-16 h-16 rounded-full">
+            <span class="loading loading-ring loading-lg text-blue-900"></span>
+        </div>
     </div>
-</div>
+}
 
 @code {
 
     [Parameter] public bool IsLoading { get; set; }
-
-    private string CssShowLoadingPanel => IsLoading ? "show" : "hide";
 }

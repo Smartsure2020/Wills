@@ -1,4 +1,15 @@
-﻿<section class="flex flex-col gap-4">
+<section class="flex flex-col gap-4">
+
+    @if (!string.IsNullOrWhiteSpace(_loadError))
+    {
+        <div class="bg-white rounded shadow px-4 py-3 text-sm text-red-600">@_loadError</div>
+    }
+    else if (CustomerId == 0)
+    {
+        <div class="bg-white rounded shadow px-4 py-3 text-sm text-gray-600">
+            No customer is selected. The blank calculator rows below are working inputs, not recovered lookup data.
+        </div>
+    }
 
     <div class="flex flex-wrap gap-12">
         <table class="calc-table">

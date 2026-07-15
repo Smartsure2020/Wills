@@ -18,6 +18,8 @@ public sealed partial class UserListPage : ComponentBase
     [Inject] private IToastService ToastService { get; set; }
 
     private PagedList<AccountDto> Accounts { get; set; } = new();
+    private bool _hasLoaded;
+    private string? _loadError;
 
     private BrokerRequest Request { get; set; } = new()
     {
@@ -32,14 +34,16 @@ public sealed partial class UserListPage : ComponentBase
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
             await FetchDataAsync();
         }
         catch (Exception e)
         {
-
+            _loadError = "Users could not be loaded from the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }
@@ -132,24 +136,40 @@ public sealed partial class UserListPage : ComponentBase
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
 
             Request.SearchText = searchText;
             await FetchDataAsync();
         }
         catch (Exception e)
         {
-
+            _loadError = "User search could not be completed against the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }
 
     private async Task OnPageChange(int pageNumber)
     {
-        Request.PageNumber = pageNumber;
-        await FetchDataAsync();
+        try
+        {
+            LoadingHandler.StartLoading();
+            _loadError = null;
+            Request.PageNumber = pageNumber;
+            await FetchDataAsync();
+        }
+        catch (Exception)
+        {
+            _loadError = "Users could not be loaded from the local recovery API.";
+        }
+        finally
+        {
+            _hasLoaded = true;
+            LoadingHandler.StopLoading();
+        }
     }
 
     private async Task ResetFilters()
@@ -157,16 +177,18 @@ public sealed partial class UserListPage : ComponentBase
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
 
             Request.SearchText = null;
             await FetchDataAsync();
         }
         catch (Exception e)
         {
-
+            _loadError = "Users could not be loaded from the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }

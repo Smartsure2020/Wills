@@ -17,17 +17,26 @@ public sealed partial class Templates
 
 	private bool _addModal;
 	private string _documentName;
+	private bool _hasLoaded;
+	private string? _loadError;
 
     protected override async Task OnInitializedAsync()
     {
 		try
 		{
+			LoadingHandler.StartLoading();
+			_loadError = null;
 			await FetchDocumentAsync(0);
 
 		}
 		catch (Exception)
 		{
-
+			_loadError = "Templates could not be loaded from the local recovery API.";
+		}
+		finally
+		{
+			_hasLoaded = true;
+			LoadingHandler.StopLoading();
 		}
     }
 

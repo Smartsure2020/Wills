@@ -13,6 +13,8 @@ public sealed partial class ExecutorFlow
     [Inject] public IFlowRestService _flowRestService { get; set; }
 
     PagedList<FlowDto> OpenFlows { get; set; } = new();
+    private bool _hasLoaded;
+    private string? _loadError;
     OpenFlowRequest Request { get; set; } = new()
     {
         FlowTypeId = 3
@@ -23,16 +25,18 @@ public sealed partial class ExecutorFlow
         try
         {
             LoadingHandler.StartLoading();
+            _loadError = null;
 
 
             await FetchDataAsync();
         }
         catch (Exception)
         {
-
+            _loadError = "Executor flows could not be loaded from the local recovery API.";
         }
         finally
         {
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }

@@ -26,6 +26,7 @@ public sealed partial class Calculator : ComponentBase
     private decimal _totalValue = 0m;
 
     private CalculationItemResponse CalculationItem { get; set; } = new();
+    private string? _loadError;
     private bool _showCustomerSelection;
     private string _selectedCustomer = string.Empty;
 
@@ -33,11 +34,12 @@ public sealed partial class Calculator : ComponentBase
     {
         try
         {
+            _loadError = null;
             await HandleCalculationItems();
         }
         catch (Exception e)
         {
-
+            _loadError = "Calculator data could not be loaded from the local recovery API.";
         }
     }
 

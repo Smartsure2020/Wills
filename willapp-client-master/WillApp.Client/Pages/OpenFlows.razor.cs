@@ -12,6 +12,8 @@ public sealed partial class OpenFlows
     [Inject] public IFlowRestService _flowRestService { get; set; }
 
     PagedList<FlowDto> Flows { get; set; } = new();
+    private bool _hasLoaded;
+    private string? _loadError;
 
     OpenFlowRequest Request { get; set; } = new()
     {
@@ -23,15 +25,17 @@ public sealed partial class OpenFlows
 		try
 		{
             LoadingHandler.StartLoading();
+            _loadError = null;
 
             await FetchDataAsync();
         }
 		catch (Exception)
 		{
-
+            _loadError = "Flows could not be loaded from the local recovery API.";
 		}
 		finally
 		{
+            _hasLoaded = true;
             LoadingHandler.StopLoading();
         }
     }
@@ -40,39 +44,70 @@ public sealed partial class OpenFlows
 
     private async Task OnSearch(string searchText)
     {
-        Request.SearchText = searchText;
-        await FetchDataAsync();
+        await LoadAsync(async () =>
+        {
+            Request.SearchText = searchText;
+            await FetchDataAsync();
+        });
     }
 
     private async Task OnRequestState(int id)
     {
-        Request.Stage = (FlowEnum)id;
-        await FetchDataAsync();
+        await LoadAsync(async () =>
+        {
+            Request.Stage = (FlowEnum)id;
+            await FetchDataAsync();
+        });
     }
 
     private async Task OnStageSelected(int id)
     {
-        Request.Stage = id switch
+        await LoadAsync(async () =>
         {
-            (int)FlowEnum.None => FlowEnum.None,
-            (int)FlowEnum.ClientConfirm => FlowEnum.ClientConfirm,
-            (int)FlowEnum.Received => FlowEnum.Received,
-            (int)FlowEnum.DraftSent => FlowEnum.DraftSent,
-            (int)FlowEnum.DraftApproved => FlowEnum.DraftApproved,
-            (int)FlowEnum.FinalSent => FlowEnum.FinalSent,
-            (int)FlowEnum.FinalApproved => FlowEnum.FinalApproved,
-            (int)FlowEnum.Signed => FlowEnum.Signed,
-            (int)FlowEnum.Verified => FlowEnum.Verified,
-            (int)FlowEnum.ClientVerified => FlowEnum.ClientVerified,
-            _ => FlowEnum.None
-        };
+            Request.Stage = id switch
+            {
+                (int)FlowEnum.None => FlowEnum.None,
+                (int)FlowEnum.ClientConfirm => FlowEnum.ClientConfirm,
+                (int)FlowEnum.Received => FlowEnum.Received,
+                (int)FlowEnum.DraftSent => FlowEnum.DraftSent,
+                (int)FlowEnum.DraftApproved => FlowEnum.DraftApproved,
+                (int)FlowEnum.FinalSent => FlowEnum.FinalSent,
+                (int)FlowEnum.FinalApproved => FlowEnum.FinalApproved,
+                (int)FlowEnum.Signed => FlowEnum.Signed,
+                (int)FlowEnum.Verified => FlowEnum.Verified,
+                (int)FlowEnum.ClientVerified => FlowEnum.ClientVerified,
+                _ => FlowEnum.None
+            };
 
-        await FetchDataAsync();
+            await FetchDataAsync();
+        });
     }
 
     private async Task Reset()
     {
-        Request = new();
-        await FetchDataAsync();
+        await LoadAsync(async () =>
+        {
+            Request = new();
+            await FetchDataAsync();
+        });
+    }
+
+    private async Task LoadAsync(Func<Task> action)
+    {
+        try
+        {
+            LoadingHandler.StartLoading();
+            _loadError = null;
+            await action();
+        }
+        catch (Exception)
+        {
+            _loadError = "Flows could not be loaded from the local recovery API.";
+        }
+        finally
+        {
+            _hasLoaded = true;
+            LoadingHandler.StopLoading();
+        }
     }
 }

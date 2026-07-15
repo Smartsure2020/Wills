@@ -126,6 +126,84 @@ public sealed class RecoveryGate3ATests
         Assert.Contains("_internalBase", recoveryBackchannel);
     }
 
+    [Fact]
+    public void LoadingPanelOnlyRendersWhileLoading()
+    {
+        var loadingPanel = Read("willapp-client-master", "WillApp.Client", "Shared", "Loading", "LoadingPanel.razor");
+
+        Assert.Contains("@if (IsLoading)", loadingPanel);
+        Assert.DoesNotContain("CssShowLoadingPanel", loadingPanel);
+    }
+
+    [Fact]
+    public void RecoveryPagesClearLoadingAndRenderEmptyOrErrorStates()
+    {
+        var pages = new[]
+        {
+            Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerListPage.razor.cs"),
+            Read("willapp-client-master", "WillApp.Client", "Pages", "UserListPage.razor.cs"),
+            Read("willapp-client-master", "WillApp.Client", "Pages", "Templates.razor.cs"),
+            Read("willapp-client-master", "WillApp.Client", "Pages", "OpenFlows.razor.cs"),
+            Read("willapp-client-master", "WillApp.Client", "Pages", "ExecutorFlow.razor.cs")
+        };
+
+        Assert.All(pages, content =>
+        {
+            Assert.Contains("_hasLoaded = true;", content);
+            Assert.Contains("LoadingHandler.StopLoading();", content);
+            Assert.Contains("_loadError", content);
+        });
+
+        Assert.Contains("No customers exist in this fresh local recovery database.", Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerListPage.razor"));
+        Assert.Contains("No template folders exist in this fresh local recovery database.", Read("willapp-client-master", "WillApp.Client", "Pages", "Templates.razor"));
+        Assert.Contains("No open flows exist in this fresh local recovery database.", Read("willapp-client-master", "WillApp.Client", "Pages", "OpenFlows.razor"));
+        Assert.Contains("No executor flows exist in this fresh local recovery database.", Read("willapp-client-master", "WillApp.Client", "Pages", "ExecutorFlow.razor"));
+    }
+
+    [Fact]
+    public void CalculatorExplainsBlankRecoveryRowsWithoutSeedingBusinessLookups()
+    {
+        var calculator = Read("willapp-client-master", "WillApp.Client", "Components", "Calculator.razor");
+        var recoveryBootstrap = Read("Will-Server-master", "WillApp.Server", "DataAccess", "Recovery", "RecoveryDatabaseBootstrap.cs");
+
+        Assert.Contains("blank calculator rows below are working inputs, not recovered lookup data", calculator);
+        Assert.DoesNotContain("CalculationItemType", recoveryBootstrap);
+        Assert.DoesNotContain("DocumentTemplate", recoveryBootstrap);
+        Assert.DoesNotContain("FlowType", recoveryBootstrap);
+    }
+
+    [Fact]
+    public void ActiveRecoveryFilesDoNotReferenceHistoricalServices()
+    {
+        var activeRecoveryFiles = new[]
+        {
+            Read(".env.recovery.example"),
+            Read("docker-compose.recovery.yml"),
+            Read("Will-Server-master", "WillApp.Server", "S3", "RecoveryStorageService.cs"),
+            Read("willapp-client-master", "WillApp.Client", "Core", "Services", "IdentityService.cs"),
+            Read("Will-Server-master", "WillApp.Server", "MailTemplates", "AccountCreated.htm"),
+            Read("Will-Server-master", "WillApp.Server", "MailTemplates", "BrokerAccountCreated.htm"),
+            Read("Will-Server-master", "WillApp.Server", "MailTemplates", "UpdateRequest.htm")
+        };
+
+        var forbidden = new[]
+        {
+            "elevateprotector.online",
+            "coreapi.elevateprotector.online",
+            "identity-manager.elevateprotector.online",
+            "auth.simplydevops.co.za",
+            "prod.db.elevateprotector.online",
+            "prod.db.elevate-risk.co.za",
+            "amazonaws.com",
+            "elevateyou"
+        };
+
+        foreach (var content in activeRecoveryFiles)
+        {
+            Assert.All(forbidden, value => Assert.DoesNotContain(value, content, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
     private static string Read(params string[] path)
         => File.ReadAllText(Path.Combine([RepositoryRoot, .. path]));
 }

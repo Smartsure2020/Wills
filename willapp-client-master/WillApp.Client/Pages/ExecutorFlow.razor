@@ -1,4 +1,4 @@
-﻿@page "/flows/executor"
+@page "/flows/executor"
 
 <LoadingPanel IsLoading="@LoadingHandler.IsLoading"/>
 
@@ -11,11 +11,22 @@
 
 
 <div class="flex flex-wrap gap-5">
-    @foreach (var item in OpenFlows.Items)
+    @if (!string.IsNullOrWhiteSpace(_loadError))
     {
-        <ExecutorCardItem FlowInfo="@item"/>
+        <div class="w-full bg-white rounded shadow px-4 py-3 text-sm text-red-600">@_loadError</div>
+    }
+    else if (_hasLoaded && !OpenFlows.Items.Any())
+    {
+        <div class="w-full bg-white rounded shadow px-4 py-3 text-sm text-gray-600">
+            No executor flows exist in this fresh local recovery database.
+        </div>
+    }
+    else
+    {
+        foreach (var item in OpenFlows.Items)
+        {
+            <ExecutorCardItem FlowInfo="@item"/>
+        }
     }
 </div>
-
-
 
