@@ -6,6 +6,7 @@ using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Dtos;
 using WillApp.Server.DataAccess.Dtos.Requests;
 using WillApp.Server.DataAccess.Entities;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Handlers;
 using WillApp.Server.Shared.Mail;
 using WillApp.Server.Shared.Providers;
@@ -21,18 +22,23 @@ public sealed class CreateFlowController : ControllerBase
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
     private readonly IMailTemplator _mailTemplator;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public CreateFlowController(IApplicationDbContext context, ICurrentUserService currentUserService, IMailTemplator mailTemplator)
+    public CreateFlowController(IApplicationDbContext context, ICurrentUserService currentUserService, IMailTemplator mailTemplator, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
         _currentUserService = currentUserService;
         _mailTemplator = mailTemplator;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpPost(EndpointProvider.Flow.Create)]
     public async Task<IActionResult> Create(CreateFlowRequest request, CancellationToken cancellationToken)
     {
         if (request.FlowTypeId <= 0 || request.CustomerId <= 0) return BadRequest("Invalid inputs");
+
+        if (!await _recordAuthorization.CanAccessCustomerAsync(request.CustomerId, cancellationToken))
+            return Forbid();
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 

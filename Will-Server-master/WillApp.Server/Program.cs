@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Ojave.Core.DependencyInjection;
 using Quartz;
-using WillApp.Server.Core.Configs;
 using WillApp.Server.DataAccess;
 using WillApp.Server.DataAccess.Recovery;
 using WillApp.Server.Routines;
@@ -71,17 +70,21 @@ public class Program
                         return;
                     }
 
-                    policyBuilder.WithOrigins(
+                    var productionOrigins = allowedOrigins is { Length: > 0 }
+                        ? allowedOrigins
+                        :
+                        [
                             "https://localhost:7257",
                             "https://localhost:7237",
                             "https://elevateprotector.online",
                             "https://www.elevateprotector.online",
                             "https://coreapi.elevateprotector.online",
-                            "https://db.elevateprotector.online")
+                            "https://db.elevateprotector.online"
+                        ];
+
+                    policyBuilder.WithOrigins(productionOrigins)
                         .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
                         .AllowAnyHeader()
-                        .SetIsOriginAllowedToAllowWildcardSubdomains()
-                        .SetIsOriginAllowed(origin => true)
                         .AllowCredentials();
                 });
         });
@@ -141,12 +144,36 @@ public class Program
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
-                    ValidIssuers = [HistoricalIssuer],
-                    IssuerSigningKey = RSAKeyConfig.Create(builder.Environment),
+                    ValidIssuer = builder.Configuration["Authentication:Issuer"] ?? HistoricalIssuer,
                     ValidateIssuer = true,
                     ValidateAudience = false,
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
+                    ClockSkew = TimeSpan.Zero,
+                    NameClaimType = "sub"
+                };
+                options.Authority = builder.Configuration["Authentication:Authority"] ?? HistoricalIssuer;
+                options.MetadataAddress = builder.Configuration["Authentication:MetadataAddress"];
+                options.RequireHttpsMetadata = true;
+
+                var nonRecoveryExpectedClient = builder.Configuration["Authentication:ClientId"]
+                    ?? builder.Configuration["WILLAPP_OIDC_CLIENT_ID"]
+                    ?? "elevate-web";
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
+                    {
+                        var authorizedParty = context.Principal?.FindFirst("azp")?.Value;
+                        var audiences = context.Principal?.FindAll("aud").Select(c => c.Value) ?? [];
+
+                        if (authorizedParty == nonRecoveryExpectedClient || audiences.Contains(nonRecoveryExpectedClient))
+                        {
+                            return Task.CompletedTask;
+                        }
+
+                        context.Fail("Token was not issued for the expected client.");
+                        return Task.CompletedTask;
+                    }
                 };
             });
 

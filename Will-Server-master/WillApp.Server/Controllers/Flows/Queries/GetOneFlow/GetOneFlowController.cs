@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Dtos;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Providers;
 
 namespace WillApp.Server.Controllers.Flows.Queries.GetOneFlow;
@@ -12,15 +13,20 @@ namespace WillApp.Server.Controllers.Flows.Queries.GetOneFlow;
 public sealed class GetOneFlowController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public GetOneFlowController(IApplicationDbContext context)
+    public GetOneFlowController(IApplicationDbContext context, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpGet(EndpointProvider.Flow.OneFlow)]
     public async Task<IActionResult> GetOneFlow(int flowId, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanAccessFlowControlAsync(flowId, cancellationToken))
+            return Forbid();
+
         var openFlow = await _context.FlowControl.AsSplitQuery()
             .Where(c => c.Id == flowId)
             .Include(c => c.FlowItems)

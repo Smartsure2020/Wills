@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
+using WillApp.Server.Security;
 using WillApp.Server.S3;
 using WillApp.Server.Shared.Providers;
 
@@ -14,20 +15,27 @@ public sealed class DownloadController : ControllerBase
     private readonly IApplicationDbContext _context;
     private readonly IStorageService _storageService;
     private readonly IConfiguration _config;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public DownloadController(IApplicationDbContext context, IStorageService storageService, IConfiguration config)
+    public DownloadController(IApplicationDbContext context, IStorageService storageService, IConfiguration config, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
         _storageService = storageService;
         _config = config;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpGet(EndpointProvider.Document.Download)]
     public async Task<IActionResult> Download(long documentId, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanAccessDocumentAsync(documentId, cancellationToken))
+            return Forbid();
+
         var document = await _context.Document
             .Where(c => c.Id == documentId)
             .FirstOrDefaultAsync(cancellationToken);
+
+        if (document is null) return NotFound();
 
         S3Object s3Object = new()
         {

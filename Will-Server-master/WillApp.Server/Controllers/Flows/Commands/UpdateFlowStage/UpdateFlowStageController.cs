@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Providers;
 using WillApp.Server.Shared.Services;
 
@@ -14,16 +15,21 @@ public sealed class UpdateFlowStageController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public UpdateFlowStageController(IApplicationDbContext context, ICurrentUserService currentUserService)
+    public UpdateFlowStageController(IApplicationDbContext context, ICurrentUserService currentUserService, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
         _currentUserService = currentUserService;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpPost(EndpointProvider.Flow.UpdateStage)]
     public async Task<IActionResult> Update(UpdateFlowRequest request, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanAccessFlowItemAsync(request.Id, cancellationToken))
+            return Forbid();
+
         var flowItem = await _context.FlowItem
                 .Where(c => c.Id == request.Id)
                 .FirstOrDefaultAsync(cancellationToken);

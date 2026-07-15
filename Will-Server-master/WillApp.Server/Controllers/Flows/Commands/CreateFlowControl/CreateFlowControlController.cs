@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Ojave.Core.Data;
 using WillApp.Server.DataAccess.Commands;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Providers;
 using WillApp.Server.Shared.Services;
 
@@ -13,16 +14,21 @@ public sealed class CreateFlowControlController : ControllerBase
 {
     private readonly IDbCommand<CreateFlowRequestDto, bool> _createFlowCommand;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public CreateFlowControlController(ICurrentUserService currentUserService, IDbCommand<CreateFlowRequestDto, bool> createFlowCommand)
+    public CreateFlowControlController(ICurrentUserService currentUserService, IDbCommand<CreateFlowRequestDto, bool> createFlowCommand, IRecordAuthorizationService recordAuthorization)
     {
         _createFlowCommand = createFlowCommand;
         _currentUserService = currentUserService;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpPost(EndpointProvider.Flow.CreateControl)]
     public async Task<IActionResult> CreateFlow(CreateControlFlowRequest request, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanAccessCustomerAsync(request.CustomerId, cancellationToken))
+            return Forbid();
+
         CreateFlowRequestDto requestDto = new(
             _currentUserService.AccountId,
             request.AssignedTo,

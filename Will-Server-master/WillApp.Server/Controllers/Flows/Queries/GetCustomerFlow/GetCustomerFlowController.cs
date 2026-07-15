@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Dtos;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Providers;
 
 namespace WillApp.Server.Controllers.Flows.Queries.GetCustomerFlow;
@@ -12,15 +13,20 @@ namespace WillApp.Server.Controllers.Flows.Queries.GetCustomerFlow;
 public sealed class GetCustomerFlowController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public GetCustomerFlowController(IApplicationDbContext context)
+    public GetCustomerFlowController(IApplicationDbContext context, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpGet(EndpointProvider.Flow.GetByCustomer)]
     public async Task<IActionResult> Get([FromQuery] GetCustomerFlowRequest request, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanAccessCustomerAsync(request.CustomerId, cancellationToken))
+            return Forbid();
+
         var openFlow = await _context.FlowControl.AsSplitQuery()
             .Where(c => c.CustomerId == request.CustomerId
                     && c.FlowTypeId == request.FlowTypeId)
