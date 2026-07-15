@@ -1,16 +1,21 @@
 # Visible Browser Repair
 
-Manual proof supplied by the human:
+Final manual proof supplied by the human:
 
 - `http://localhost:5080` opens.
-- Local authentication succeeds.
+- Authentication redirects through the local `elevate-protector` Keycloak realm.
+- Local `juan-paul` application administrator login succeeds.
 - Authenticated application shell renders.
 - Top navigation is visible: Customers, Users, Calculator, Templates, Flows, Executor.
+- Customers shows a completed fresh-database empty state.
 - Users page loads the seeded local account:
   - Name: `Juan-Paul Recovery`
   - Email: `juan-paul@recovery.local`
   - Account type: `Administrator`
   - Manage all: `Yes`
+- Calculator loads without an indefinite spinner.
+- Templates, Flows, and Executor show completed fresh-database empty states.
+- Keycloak master administration console is accessible using `recovery-admin`.
 
 Root cause of persistent loaders:
 
@@ -48,11 +53,15 @@ Validation:
 - Recovery tests: 10 passed.
 - Server build: passed.
 - Client `RECOVERY_LOCAL` build: passed.
+- Frontend Docker image rebuilt normally from committed source.
+- Recreated frontend container uses the rebuilt image.
+- Manual copy into the running frontend container is no longer required.
 - Page API probes: all tested page endpoints returned HTTP 200.
 - Runtime historical-service log scan: 0 matches.
 - Browser boot network smoke: no external requests observed.
 
 Remaining limitation:
 
-- The final browser validation relied on the human visible-browser proof plus API/browser-network smoke. Automated headless login remains unreliable for the Keycloak form flow in this local setup.
-
+- The recovery database is intentionally fresh. Historical business data has not been recovered in Gate 3A.
+- Identity-manager, AWS S3, and production email remain disabled.
+- Package advisories are deferred outside Gate 3A.

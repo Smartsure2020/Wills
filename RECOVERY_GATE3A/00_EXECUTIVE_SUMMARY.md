@@ -14,5 +14,21 @@ Gate 3A built a fresh local recovery environment for Elevate Wills using:
 
 No historical business data was imported. No historical database was modified. No historical Keycloak instance was modified.
 
-Current status: service-side Gate 3A login is proven through local Keycloak token issuance and `/api/Account/current`. The frontend shell is reachable, but a fully rendered authenticated dashboard was not proven by the local headless browser smoke.
+Current status: Gate 3A is formally complete. The service-side login remains proven through local Keycloak token issuance and `/api/Account/current`, and final human visible-browser acceptance proved the rebuilt frontend image can be recreated normally and used without copying files into the running container.
 
+Accepted local pages:
+
+- Customers: completed fresh-database empty state.
+- Users: seeded `Juan-Paul Recovery` administrator row with `juan-paul@recovery.local` and Manage All `Yes`.
+- Calculator: loads without an indefinite spinner.
+- Templates: completed fresh-database empty state.
+- Flows: completed fresh-database empty state.
+- Executor: completed fresh-database empty state.
+
+Remaining outside Gate 3A:
+
+- Historical database recovery is still pending.
+- Identity-manager integration remains disabled.
+- AWS S3 integration remains disabled.
+- Production email remains disabled.
+- Package advisories remain deferred.
