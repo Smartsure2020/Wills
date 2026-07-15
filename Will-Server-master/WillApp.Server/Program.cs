@@ -4,6 +4,7 @@ using Ojave.Core.DependencyInjection;
 using Quartz;
 using WillApp.Server.Core.Configs;
 using WillApp.Server.DataAccess;
+using WillApp.Server.DataAccess.Recovery;
 using WillApp.Server.Routines;
 using WillApp.Server.S3;
 using WillApp.Server.Security;
@@ -15,7 +16,7 @@ namespace WillApp.Server;
 public class Program
 {
     private static string corsPolicy = nameof(corsPolicy);
-    private static readonly string[] configureOptions = ["https://auth.ojave.com/realms/elevate-protector"];
+    private const string HistoricalIssuer = "https://auth.ojave.com/realms/elevate-protector";
 
     public static void Main(string[] args)
     {
@@ -24,6 +25,7 @@ public class Program
         AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
         builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+        var isRecovery = builder.Environment.IsEnvironment("Recovery");
 
         builder.Services.AddSharedLayer(builder.Configuration);
         builder.Services.AddDataLayer();
@@ -37,7 +39,8 @@ public class Program
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddControllers();
 
-        builder.Services.AddScoped<IStorageService, StorageService>();
+        builder.Services.AddScoped<IStorageService>(_ =>
+            isRecovery ? new RecoveryStorageService() : new StorageService());
 
         builder.Services.AddMemoryCache();
         builder.Services.AddOutputCache(cfg =>
@@ -48,7 +51,6 @@ public class Program
             });
         });
 
-        var isRecovery = builder.Environment.IsEnvironment("Recovery");
         var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
             ?? builder.Configuration["WILLAPP_CORS_ALLOWED_ORIGINS"]?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -87,10 +89,59 @@ public class Program
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
+                if (isRecovery)
+                {
+                    var metadataAddress = builder.Configuration["Authentication:MetadataAddress"]
+                        ?? builder.Configuration["WILLAPP_KEYCLOAK_METADATA_ADDRESS"]
+                        ?? "http://keycloak:8080/realms/elevate-protector/.well-known/openid-configuration";
+                    var issuer = builder.Configuration["Authentication:Issuer"]
+                        ?? builder.Configuration["WILLAPP_KEYCLOAK_PUBLIC_AUTHORITY"]
+                        ?? "http://localhost:8081/realms/elevate-protector";
+                    var expectedClient = builder.Configuration["Authentication:ClientId"]
+                        ?? builder.Configuration["WILLAPP_OIDC_CLIENT_ID"]
+                        ?? "elevate-web";
+
+                    options.MetadataAddress = metadataAddress;
+                    options.RequireHttpsMetadata = false;
+                    options.BackchannelHttpHandler = new RecoveryKeycloakBackchannelHandler(
+                        issuer,
+                        builder.Configuration["Authentication:InternalAuthority"]
+                            ?? builder.Configuration["WILLAPP_KEYCLOAK_INTERNAL_AUTHORITY"]
+                            ?? "http://keycloak:8080/realms/elevate-protector");
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = issuer,
+                        ValidateIssuer = true,
+                        ValidateAudience = false,
+                        ValidateLifetime = true,
+                        ClockSkew = TimeSpan.Zero,
+                        NameClaimType = "sub"
+                    };
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = context =>
+                        {
+                            var authorizedParty = context.Principal?.FindFirst("azp")?.Value;
+                            var audiences = context.Principal?.FindAll("aud").Select(c => c.Value) ?? [];
+
+                            if (authorizedParty == expectedClient || audiences.Contains(expectedClient))
+                            {
+                                return Task.CompletedTask;
+                            }
+
+                            context.Fail("Token was not issued for the expected local recovery client.");
+                            return Task.CompletedTask;
+                        }
+                    };
+
+                    return;
+                }
+
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
-                    ValidIssuers = configureOptions,
+                    ValidIssuers = [HistoricalIssuer],
                     IssuerSigningKey = RSAKeyConfig.Create(builder.Environment),
                     ValidateIssuer = true,
                     ValidateAudience = false,
@@ -115,6 +166,13 @@ public class Program
         });
 
         var app = builder.Build();
+
+        if (app.Environment.IsEnvironment("Recovery"))
+        {
+            RecoveryDatabaseBootstrap.EnsureCreatedAndSeedAsync(app.Services, app.Configuration)
+                .GetAwaiter()
+                .GetResult();
+        }
 
         // Configure the HTTP request pipeline.
 

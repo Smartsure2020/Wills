@@ -34,7 +34,7 @@ public class Program
             builder.Services.AddOidcAuthentication(options =>
             {
 #if RECOVERY_LOCAL
-                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-recovery";
+                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-protector";
                 options.ProviderOptions.RedirectUri = "http://localhost:5080/authentication/login-callback";
                 options.ProviderOptions.PostLogoutRedirectUri = "http://localhost:5080/";
 #else
@@ -50,7 +50,7 @@ public class Program
             builder.Services.AddOidcAuthentication(options =>
             {
 #if RECOVERY_LOCAL
-                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-recovery";
+                options.ProviderOptions.Authority = "http://localhost:8081/realms/elevate-protector";
                 options.ProviderOptions.RedirectUri = "http://localhost:5080/authentication/login-callback";
                 options.ProviderOptions.PostLogoutRedirectUri = "http://localhost:5080/";
 #else

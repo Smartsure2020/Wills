@@ -17,6 +17,9 @@ public sealed class IdentityService : IIdentityService
 
     public async Task<AccountDto?> CreateIdentity(CreateInternalIdentityRequest identityRequest)
     {
+#if RECOVERY_LOCAL
+        return await Task.FromResult<AccountDto?>(null);
+#else
         try
         {
             CreateKeycloakIdentityRequest keyCloakRequest = new()
@@ -25,7 +28,7 @@ public sealed class IdentityService : IIdentityService
                 LastName = identityRequest.LastName,
                 EmailAddress = identityRequest.Email,
                 Username = identityRequest.Email,
-                Password = "Password@123"
+                Password = Guid.NewGuid().ToString("N")
             };
 
             var response = await _keycloakIdentityRestService.CreateAccount(keyCloakRequest);
@@ -57,5 +60,6 @@ public sealed class IdentityService : IIdentityService
         {
             return null;
         }
+#endif
     }
 }
