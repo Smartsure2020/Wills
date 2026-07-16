@@ -26,6 +26,22 @@ public sealed class RecordAuthorizationService : IRecordAuthorizationService
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<bool> CanAccessAccountAsync(string accountId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        var currentAccountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(currentAccountId)) return false;
+
+        if (string.Equals(currentAccountId, accountId, StringComparison.Ordinal))
+        {
+            return await _context.Account
+                .AnyAsync(c => c.Id == currentAccountId && c.Active, cancellationToken);
+        }
+
+        return await CanManageAllAsync(cancellationToken);
+    }
+
     public async Task<bool> CanAccessCustomerAsync(int customerId, CancellationToken cancellationToken)
     {
         if (customerId <= 0) return false;
@@ -87,6 +103,44 @@ public sealed class RecordAuthorizationService : IRecordAuthorizationService
                 || c.FlowControl.CreatedBy == accountId
                 || c.FlowControl.Customer.AssignedTo == accountId
                 || c.FlowControl.Customer.CreatedBy == accountId
+                || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
+                cancellationToken);
+    }
+
+    public async Task<bool> CanAttachDocumentToFlowItemAsync(int customerId, int flowItemId, CancellationToken cancellationToken)
+    {
+        if (customerId <= 0 || flowItemId <= 0) return false;
+
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        return await _context.FlowItem
+            .Where(c => c.Id == flowItemId && c.FlowControl.CustomerId == customerId)
+            .AnyAsync(c => c.FlowControl.AssignedTo == accountId
+                || c.FlowControl.CreatedBy == accountId
+                || c.FlowControl.Customer.AssignedTo == accountId
+                || c.FlowControl.Customer.CreatedBy == accountId
+                || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
+                cancellationToken);
+    }
+
+    public async Task<bool> CanAccessFlowItemDocumentAsync(int flowItemId, long documentId, CancellationToken cancellationToken)
+    {
+        if (flowItemId <= 0 || documentId <= 0) return false;
+
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        return await _context.FlowItemDocument
+            .Where(c => c.FlowItemId == flowItemId
+                && c.DocumentId == documentId
+                && c.Document.Active
+                && c.Document.CustomerId == c.FlowItem.FlowControl.CustomerId)
+            .AnyAsync(c => c.Document.CreatedBy == accountId
+                || c.Document.Customer.AssignedTo == accountId
+                || c.Document.Customer.CreatedBy == accountId
+                || c.FlowItem.FlowControl.AssignedTo == accountId
+                || c.FlowItem.FlowControl.CreatedBy == accountId
                 || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
                 cancellationToken);
     }

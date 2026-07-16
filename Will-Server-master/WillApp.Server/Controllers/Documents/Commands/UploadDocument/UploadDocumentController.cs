@@ -33,7 +33,7 @@ public sealed class UploadDocumentController : ControllerBase
         if (!await _recordAuthorization.CanAccessCustomerAsync(request.CustomerId, cancellationToken))
             return Forbid();
 
-        if (request.FlowItemId > 0 && !await _recordAuthorization.CanAccessFlowItemAsync(request.FlowItemId, cancellationToken))
+        if (request.FlowItemId > 0 && !await _recordAuthorization.CanAttachDocumentToFlowItemAsync(request.CustomerId, request.FlowItemId, cancellationToken))
             return Forbid();
 
 

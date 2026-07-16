@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Entities;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Mail;
 using WillApp.Server.Shared.Providers;
 
@@ -14,16 +15,21 @@ public sealed class CreateAccountController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
     private readonly IMailTemplator _mailTemplator;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public CreateAccountController(IApplicationDbContext context, IMailTemplator mailTemplator)
+    public CreateAccountController(IApplicationDbContext context, IMailTemplator mailTemplator, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
         _mailTemplator = mailTemplator;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpPost("create")]
-    public async Task<IActionResult> Create(CreateAccountRequest request)
+    public async Task<IActionResult> Create(CreateAccountRequest request, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanManageAllAsync(cancellationToken))
+            return Forbid();
+
         if (string.IsNullOrWhiteSpace(request.KeycloakId)) return BadRequest("Could not find required id");
 
         var account = new Account()
@@ -44,7 +50,7 @@ public sealed class CreateAccountController : ControllerBase
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {
@@ -55,7 +61,7 @@ public sealed class CreateAccountController : ControllerBase
         {
             var customer = await _context.Customer
                 .Where(c => c.Id == request.CustomerId)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (customer is not null)
             {
@@ -95,7 +101,7 @@ public sealed class CreateAccountController : ControllerBase
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (Exception e)
         {

@@ -4,6 +4,7 @@ using Ojave.Core.Extensions.Iterable;
 using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Dtos;
 using WillApp.Server.DataAccess.Extensions;
+using WillApp.Server.Security;
 using WillApp.Server.Shared.Providers;
 
 namespace WillApp.Server.Controllers.Accounts.Queries.GetBrokers;
@@ -14,15 +15,20 @@ namespace WillApp.Server.Controllers.Accounts.Queries.GetBrokers;
 public sealed class GetBrokersController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
+    private readonly IRecordAuthorizationService _recordAuthorization;
 
-    public GetBrokersController(IApplicationDbContext context)
+    public GetBrokersController(IApplicationDbContext context, IRecordAuthorizationService recordAuthorization)
     {
         _context = context;
+        _recordAuthorization = recordAuthorization;
     }
 
     [HttpGet(EndpointProvider.Account.GetList)]
     public async Task<IActionResult> GetList([FromQuery] BrokerRequest request, CancellationToken cancellationToken)
     {
+        if (!await _recordAuthorization.CanManageAllAsync(cancellationToken))
+            return Forbid();
+
         var accounts = await _context.Account
                 .Where(c => c.AccountTypeId == request.AccountTypeId
                         && c.Active == true)
