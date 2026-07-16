@@ -34,6 +34,7 @@ yarn-error.log*
 .env.*
 !.env.example
 !.env.recovery.example
+!.env.staging.example
 !required.env.example
 appsettings.Local.json
 appsettings.Production.json

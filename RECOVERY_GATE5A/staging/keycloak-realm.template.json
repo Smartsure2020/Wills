@@ -1,0 +1,21 @@
+{
+  "realm": "wills-staging",
+  "enabled": true,
+  "registrationAllowed": false,
+  "sslRequired": "external",
+  "bruteForceProtected": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "clients": [
+    {
+      "clientId": "wills-web-staging",
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://wills-staging.<approved-company-domain>/authentication/login-callback"],
+      "webOrigins": ["https://wills-staging.<approved-company-domain>"],
+      "attributes": {"pkce.code.challenge.method": "S256"}
+    }
+  ]
+}
