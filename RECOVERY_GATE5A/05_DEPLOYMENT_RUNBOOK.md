@@ -1,6 +1,8 @@
 # Private Staging Deployment Runbook
 
-Run only after `16_DEPLOYMENT_APPROVAL_GATE.md` is signed and all environment inputs are resolved.
+Run only after `16_DEPLOYMENT_APPROVAL_GATE.md` is signed and all environment inputs are resolved. This is an adaptation runbook for the future Ubuntu VM; it was not executed in this gate.
+
+Planning target: company-controlled Ubuntu 24.04 LTS VM, 4 vCPU, 8 GB RAM, approximately 120 GB storage. Treat every host, network, access, backup, and administrator value as unresolved until IT confirms it.
 
 1. Confirm the approved server, private DNS, VPN/IP restriction, firewall, TLS, secret manager, backup destination, and rollback owner.
 2. Apply host updates, create a dedicated non-root deployment account, enable encrypted storage, and deny inbound traffic except approved VPN/admin paths and proxy ports 80/443.
@@ -18,4 +20,4 @@ Run only after `16_DEPLOYMENT_APPROVAL_GATE.md` is signed and all environment in
 
 Rollback: stop traffic, redeploy the last approved image set, restore the last known-good staging backup only if required, verify health/auth/authorization, and record the incident. Teardown: revoke secrets, stop the stack, remove staging DNS/certificates, securely destroy volumes and off-host backups according to the approved retention policy, and retain audit evidence.
 
-No step may assume server names, credentials, IPs, domains, registry access, or backup paths that have not been supplied.
+No step may assume server names, credentials, IPs, domains, registry access, or backup paths that have not been supplied. Do not run this procedure against the local workstation, an external VPS, AWS, or any remote server during package preparation.
