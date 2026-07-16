@@ -41,8 +41,28 @@ Verification status:
 - frontend security headers are present;
 - no real external production/historical endpoint contact was observed.
 
-Not complete for staging:
+Final human browser acceptance:
 
-- Docker Scout CVE scans timed out and must be completed with a working scanner;
-- visible human browser regression after Gate 4B still requires human acceptance;
-- cross-user smoke could not be fully exercised against the fresh database because only the local administrator exists.
+- local login succeeded through the `elevate-protector` realm;
+- Customers displayed the completed fresh-database empty state;
+- Users displayed `Juan-Paul Recovery`;
+- Calculator loaded without an indefinite spinner;
+- Templates, Flows, and Executor displayed completed empty states;
+- no blocking browser-console exception occurred;
+- browser network requests targeted localhost only;
+- the local Keycloak master administration console remained accessible.
+
+Final container scan status:
+
+- Docker Scout reports were completed outside Git under `C:\Users\renault\Documents\AI\WILLAPP-RECOVERY-ASSETS\container-scans\gate4b`;
+- the external scan directory was not copied into the repository;
+- every unique runtime image still reports critical and high container CVEs;
+- high runtime CVEs remain across the API, frontend, PostgreSQL, Keycloak, and Mailpit images;
+- several findings are fixable according to Scout, but no package, base-image, or third-party image changes were made in this closure pass.
+
+Gate 4B closure decision:
+
+- Gate 4B verification is formally complete for an isolated private staging candidate.
+- The branch is not approved for public staging.
+- Private staging may proceed only with the documented container CVE, AutoMapper, fresh-database, identity-manager-disabled, AWS/S3-disabled, and production-email-disabled limitations.
+- Historical data recovery remains pending and was not started.

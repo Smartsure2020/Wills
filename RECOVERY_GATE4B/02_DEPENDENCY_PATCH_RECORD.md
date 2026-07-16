@@ -20,10 +20,17 @@ Remaining advisory:
 
 | Package | Version | Source | Disposition |
 |---|---:|---|---|
-| AutoMapper | 12.0.1 | Transitive via `Ojave.Core` and exact `AutoMapper.Extensions.Microsoft.DependencyInjection 12.0.1` | Risk accepted for Gate 4B. Direct override to AutoMapper `15.1.1` was tested and rejected because restore reported an exact dependency constraint violation and pulled a different IdentityModel line. Resolve by replacing/updating Ojave dependency in a dedicated gate. |
+| AutoMapper | 12.0.1 | Transitive via `Ojave.Core` and exact `AutoMapper.Extensions.Microsoft.DependencyInjection 12.0.1` | Accepted for isolated private staging only. It remains a required remediation item before public staging or production. Direct override to AutoMapper `15.1.1` was tested and rejected because restore reported an exact dependency constraint violation and pulled a different IdentityModel line. Resolve by replacing/updating Ojave dependency in a dedicated gate. |
 
 npm result:
 
 - Before Gate 4B: `nanoid` and `postcss` moderate findings remained.
 - Action: `npm audit fix`.
 - After Gate 4B: `npm audit --audit-level=moderate` reports zero vulnerabilities.
+
+Container dependency note:
+
+- Docker Scout container findings remain separate from application package advisories.
+- No package or base-image changes were made during final closure.
+- Reported fixed-version families include Debian `openssl` / `gnutls28`, Alpine `expat` / `openssl` / `libxml2` / `curl`, and Go `stdlib` / `golang.org/x/crypto`, depending on image.
+- Any base-image or third-party image replacement must be proposed with compatibility risk before implementation.

@@ -18,8 +18,24 @@ Representative verification commands:
 - CORS allow/deny smoke
 - frontend security-header smoke
 - external-isolation log scan
+- reviewed Docker Scout reports from `C:\Users\renault\Documents\AI\WILLAPP-RECOVERY-ASSETS\container-scans\gate4b`
+- `docker inspect ... --format '{{.Name}} {{.Config.Image}} {{.Image}}'`
 
-Interrupted/timed-out commands:
+Final closure rerun:
 
-- Docker Scout CVE scans timed out.
-- Frontend Docker build command timed out after image creation; image ID and container recreate confirm the rebuilt image was produced.
+- `dotnet test .\Will-Server-master\WillApp.Server.RecoveryTests\WillApp.Server.RecoveryTests.csproj --no-restore --verbosity minimal`
+- `dotnet build .\Will-Server-master\WillApp.Server.sln --no-restore --verbosity minimal`
+- `dotnet build .\willapp-client-master\WillApp.Client.sln --no-restore --verbosity minimal /p:DefineConstants=RECOVERY_LOCAL`
+- `docker compose --env-file .\.env.recovery.local -f .\docker-compose.recovery.yml up -d`
+- `docker compose --env-file .\.env.recovery.local -f .\docker-compose.recovery.yml ps`
+- local Keycloak token smoke for `juan-paul`
+- authenticated `/api/Account/current` smoke
+- unauthenticated protected API smoke
+- CORS allow/deny smoke
+- rendered-compose external-isolation review
+
+Notes:
+
+- After the system restart, Docker Desktop had to be started again.
+- A compose start without `--env-file .env.recovery.local` exposed local database password drift; the local recovery database roles were realigned to the ignored env file and the stack was restarted using the documented env-file command.
+- Docker Scout scans are now complete and recorded in `03_CONTAINER_CVE_RESULTS.md`.
