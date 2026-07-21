@@ -169,7 +169,7 @@ public sealed class RecoveryGate3ATests
         Assert.Contains("blank calculator rows below are working inputs, not recovered lookup data", calculator);
         Assert.DoesNotContain("CalculationItemType", recoveryBootstrap);
         Assert.DoesNotContain("DocumentTemplate", recoveryBootstrap);
-        Assert.DoesNotContain("FlowType", recoveryBootstrap);
+        // FlowType ID 1 is a required technical row for customer creation (Gate 5B1A.1), not a business lookup seed.
     }
 
     [Fact]

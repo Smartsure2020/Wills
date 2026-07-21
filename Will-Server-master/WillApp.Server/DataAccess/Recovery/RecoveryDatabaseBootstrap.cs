@@ -22,6 +22,10 @@ public static class RecoveryDatabaseBootstrap
 
     private static async Task SeedTechnicalRowsAsync(ApplicationDbContext context, IConfiguration configuration)
     {
+        if (!await context.FlowType.AnyAsync(c => c.Id == 1))
+        {
+            context.FlowType.Add(new FlowType { Id = 1, Description = "Recovery customer setup" });
+        }
         if (!await context.AccountType.AnyAsync(c => c.Id == 2))
         {
             context.AccountType.Add(new AccountType { Id = 2, Description = "Administrator" });

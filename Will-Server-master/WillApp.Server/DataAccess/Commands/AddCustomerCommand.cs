@@ -17,12 +17,14 @@ public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
     private readonly IApplicationDbContext _context;
     private readonly IDbCommand<CreateFlowRequestDto, bool> _createFlowCommand;
     private readonly ICurrentUserService _currentUserService;
+    private readonly Microsoft.Extensions.Logging.ILogger<AddCustomerCommand> _logger;
 
-    public AddCustomerCommand(IApplicationDbContext context, ICurrentUserService currentUserService, IDbCommand<CreateFlowRequestDto, bool> createFlowCommand)
+    public AddCustomerCommand(IApplicationDbContext context, ICurrentUserService currentUserService, IDbCommand<CreateFlowRequestDto, bool> createFlowCommand, Microsoft.Extensions.Logging.ILogger<AddCustomerCommand> logger)
     {
         _context = context;
         _currentUserService = currentUserService;
         _createFlowCommand = createFlowCommand;
+        _logger = logger;
     }
 
     public async Task<Result<CustomerDto>> ExecuteAsync(CustomerAddDto input, CancellationToken cancellationToken)
@@ -131,7 +133,8 @@ public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
         }
         catch (Exception e)
         {
-            await transaction.RollbackAsync(cancellationToken);
+            _logger.LogError(e, "Customer creation failed for account {AccountId}; transaction will be rolled back", _currentUserService.AccountId);
+            await transaction.RollbackAsync(CancellationToken.None);
             return Result.Failure<CustomerDto>(DomainErrors.DbInsert);
         }
     }
@@ -153,7 +156,12 @@ public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
             .Distinct()
             .ToList();
 
-        return relationTypeIds.Count == 0
-            || await _context.RelationType.AllAsync(type => relationTypeIds.Contains(type.Id), cancellationToken);
+        if (relationTypeIds.Count > 0)
+        {
+            var knownCount = await _context.RelationType.CountAsync(type => relationTypeIds.Contains(type.Id), cancellationToken);
+            if (knownCount != relationTypeIds.Count) return false;
+        }
+
+        return true;
     }
 }

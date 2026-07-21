@@ -39,6 +39,7 @@ public sealed partial class CustomerAddPage
     private bool AccountsLoading { get; set; }
     private string? AccountsError { get; set; }
     private bool IsSubmitting { get; set; }
+    private string? SubmitError { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -125,15 +126,24 @@ public sealed partial class CustomerAddPage
         }
 
         IsSubmitting = true;
+        SubmitError = null;
         LoadingHandler.StartLoading();
 
         try
         {
             var response = await _customerRestService.AddCustomer(Request);
 
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                SubmitError = "One or more values could not be validated. Please check your selections and try again.";
+                _toastService.ShowToast(ToastLevel.Warning, SubmitError);
+                return;
+            }
+
             if (response.StatusCode != System.Net.HttpStatusCode.OK)
             {
-                _toastService.ShowToast(ToastLevel.Error, "Unable to create customer at this time");
+                SubmitError = "Unable to create customer at this time. Please try again or contact support if the problem continues.";
+                _toastService.ShowToast(ToastLevel.Error, SubmitError);
                 return;
             }
 
@@ -147,11 +157,13 @@ public sealed partial class CustomerAddPage
             CreateInternalRequest.ContactNumber = Request.ContactNumber;
 
             await IdentityService.CreateIdentity(CreateInternalRequest);
+            _toastService.ShowToast(ToastLevel.Success, "Customer created successfully");
             _navigator.GoToCustomerProfile(customerId);
         }
         catch
         {
-            _toastService.ShowToast(ToastLevel.Error, "Unable to create customer at this time");
+            SubmitError = "Unable to create customer at this time. Please try again or contact support if the problem continues.";
+            _toastService.ShowToast(ToastLevel.Error, SubmitError);
         }
         finally
         {

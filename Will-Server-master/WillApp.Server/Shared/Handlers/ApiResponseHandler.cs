@@ -27,17 +27,25 @@ public static class ApiResponseHandler
         {
             StatusCode = 500
         };
+
+    public static IActionResult ServerError(string message, string requestId)
+        => new ObjectResult(new ApiErrorMessage(500, new[] { message }, requestId))
+        {
+            StatusCode = 500
+        };
 }
 
 
 public sealed class ApiErrorMessage
 {
-    public ApiErrorMessage(int statusCode, string[] errorMessage)
+    public ApiErrorMessage(int statusCode, string[] errorMessage, string? requestId = null)
     {
         StatusCode = statusCode;
         ErrorMessage = errorMessage;
+        RequestId = requestId;
     }
 
     public int StatusCode { get; }
     public string[] ErrorMessage { get; }
+    public string? RequestId { get; }
 }

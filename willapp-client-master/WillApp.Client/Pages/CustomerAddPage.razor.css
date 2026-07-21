@@ -239,6 +239,25 @@ h1 {
     margin-top: 0.25rem;
 }
 
+.submit-error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.submit-error-banner i {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
 .form-actions {
     display: flex;
     justify-content: flex-end;

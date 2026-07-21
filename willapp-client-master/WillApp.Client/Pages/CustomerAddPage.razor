@@ -294,6 +294,14 @@
             </button>
         </section>
 
+        @if (!string.IsNullOrWhiteSpace(SubmitError))
+        {
+            <div class="submit-error-banner" role="alert">
+                <i class="ri-error-warning-line" aria-hidden="true"></i>
+                <span>@SubmitError</span>
+            </div>
+        }
+
         <div class="form-actions">
             <button type="button" class="cancel-action" @onclick="() => _navigator.GoToCustomers()">Cancel</button>
             <button type="submit" class="submit-action" disabled="@IsSubmitting">
