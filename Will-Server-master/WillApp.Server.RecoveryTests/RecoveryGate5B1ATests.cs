@@ -54,7 +54,7 @@ public sealed class RecoveryGate5B1ATests
         Assert.Contains("_context.Country.AnyAsync", command);
         Assert.Contains("_context.MartialStatus.AnyAsync", command);
         Assert.Contains("_context.Wishes.AnyAsync", command);
-        Assert.Contains("_context.RelationType.AllAsync", command);
+        Assert.Contains("_context.RelationType.CountAsync", command);
         Assert.Contains("DomainErrors.InvalidLookup", command);
     }
 

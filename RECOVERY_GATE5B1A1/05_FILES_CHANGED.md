@@ -5,7 +5,9 @@
 | File | Change |
 |------|--------|
 | `Will-Server-master/WillApp.Server/DataAccess/Recovery/RecoveryDatabaseBootstrap.cs` | Seeds FlowType ID 1 and AccountType ID 2 (pre-existing from prior session) |
+| `Will-Server-master/WillApp.Server/DataAccess/Commands/AddCustomerCommand.cs` | Fixed inverted `AllAsync` → `CountAsync` in `LookupValuesExistAsync`; added logger injection |
 | `Will-Server-master/WillApp.Server/Controllers/Customers/Commands/AddCustomer/AddCustomerController.cs` | Added RelationType validation with HTTP 400 response |
+| `Will-Server-master/WillApp.Server/Shared/Handlers/ApiResponseHandler.cs` | Added `ServerError(string, string)` overload and `RequestId` property |
 
 ## Client
 
@@ -20,6 +22,8 @@
 | File | Change |
 |------|--------|
 | `Will-Server-master/WillApp.Server.RecoveryTests/RecoveryGate5B1A1Tests.cs` | New: 11 source-analysis tests covering seed, transaction, validation, error handling |
+| `Will-Server-master/WillApp.Server.RecoveryTests/RecoveryGate5B1ATests.cs` | Updated `AllAsync` → `CountAsync` assertion to match command fix |
+| `Will-Server-master/WillApp.Server.RecoveryTests/RecoveryGate3ATests.cs` | Removed stale `DoesNotContain("FlowType")` assertion (FlowType is now a legitimate technical seed) |
 
 ## Documentation
 

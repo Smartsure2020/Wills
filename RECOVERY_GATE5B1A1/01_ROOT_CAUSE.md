@@ -1,32 +1,30 @@
 # Root Cause
 
-## Error
+## Two distinct failures
+
+### 1. FlowType FK violation (prior session)
 
 ```
 SQLSTATE: 23503
 Constraint: FK_flow_control_flow_type_flow_type_id
-Table: flow_control
-Column: flow_type_id
-Referenced table: flow_type
 ```
 
-## Sequence
+`AddCustomerCommand` inserts `FlowControl` with `FlowTypeId = 1`, but no `flow_type` row existed. Fixed by seeding FlowType ID 1 in `RecoveryDatabaseBootstrap.SeedTechnicalRowsAsync`. The Docker container was never rebuilt after the code change.
 
-1. Client submits `POST /api/Customer/Add` with valid demo lookup IDs.
-2. `AddCustomerController.Add` validates Country, MaritalStatus, Wishes — all pass.
-3. `AddCustomerCommand.ExecuteAsync` begins a database transaction.
-4. Customer row inserted successfully (FK to `country`, `martial_status`, `wishes`, `account` all satisfied).
-5. Relation rows inserted successfully (FK to `relation_type`, `account` satisfied).
-6. `CustomerRelation` join rows inserted successfully.
-7. `FlowControl` insert with `FlowTypeId = 1` fails — no `flow_type` row with `id = 1` exists in the recovery database.
-8. Exception caught; transaction rolled back; customer, relation, and customer-relation rows removed.
-9. Command returns `Result.Failure(DomainErrors.DbInsert)`.
-10. Controller returns HTTP 500 with generic error message and request ID.
+### 2. Inverted RelationType validation (this session)
 
-## Why FlowType Was Missing
+After rebuilding with the FlowType seed, submissions still returned HTTP 500. No exception was logged because the failure occurred in the command's validation path, not the catch block.
 
-`RecoveryDatabaseBootstrap.SeedTechnicalRowsAsync` was added to seed `FlowType { Id = 1 }` but the Docker container was never rebuilt after the code change. The prior session's Docker daemon stopped responding during container recreation.
+`AddCustomerCommand.LookupValuesExistAsync` used:
 
-## Fix
+```csharp
+_context.RelationType.AllAsync(type => relationTypeIds.Contains(type.Id), cancellationToken)
+```
 
-Rebuild the API container so the bootstrap runs on startup and seeds the required technical rows. The seed is idempotent — safe to run against an existing database.
+This checks "are ALL relation types in the DB contained in the submitted list" — the inverse of the intended check. With 4 relation types seeded but only 1 submitted, `AllAsync` returned `false`, the command returned `DomainErrors.InvalidLookup`, and the controller mapped it to HTTP 500.
+
+Fixed by replacing `AllAsync` with a `CountAsync` comparison: count matching DB rows and compare against the count of submitted IDs.
+
+## Why no API logs appeared
+
+The `_logger.LogError` call is inside the command's `catch (Exception)` block. The `AllAsync` validation failure returns `Result.Failure` through the normal code path — no exception is thrown, so the catch block never runs and no log is written.

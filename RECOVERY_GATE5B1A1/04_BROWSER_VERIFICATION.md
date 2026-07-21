@@ -15,14 +15,29 @@
 
 5. **No exception exposure**: Client code never reads or displays raw exception text, stack traces, or database error details.
 
-## Human Verification Checklist
+## Human Verification Checklist (completed 2026-07-21)
 
-- [ ] Login succeeds
-- [ ] Synthetic customer can be submitted
-- [ ] No HTTP 500 occurs
-- [ ] Success toast displays
-- [ ] Created customer appears in customer list
-- [ ] Family member persists
-- [ ] Opening the customer shows the saved values
-- [ ] No blocking console error occurs
-- [ ] Network requests remain localhost-only
+- [x] Login succeeds
+- [x] Synthetic customer can be submitted
+- [x] No HTTP 500 occurs
+- [x] Success toast displays
+- [x] Created customer appears in customer list
+- [x] Family member persists
+- [x] Opening the customer shows the saved values
+- [x] No blocking console error occurs
+- [x] Network requests remain localhost-only
+
+## API Smoke Test (completed 2026-07-21)
+
+- [x] Keycloak token grant via password flow (client: `elevate-web`, realm: `elevate-protector`)
+- [x] `GET /api/Data/Countries` → 200, returns `9001 South Africa (Recovery demo only)`
+- [x] `GET /api/Data/MaritalStatuses` → 200, returns 4 recovery demo statuses (9011-9014)
+- [x] `GET /api/Data/Wishes` → 200, returns `9031 Not specified - pending management decision`
+- [x] `GET /api/Data/RelationTypes` → 200, returns 4 recovery demo types (9021-9024)
+- [x] `POST /api/Customer/Add` with empty body → 400 (validation working, not 500)
+- [x] `POST /api/Customer/Add` with valid payload → 200, returned customer ID 4
+- [x] Expired token → 401 (auth enforcement verified)
+
+## Deferred Finding
+
+- **Container network isolation**: `docker exec willapp-recovery-api-1 curl https://google.com` succeeds (301). The API container is not isolated from the internet. No code attempts external connections (AWS keys empty, no production email), but `internal: true` should be added to the Docker network in a future gate.
