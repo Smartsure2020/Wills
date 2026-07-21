@@ -196,7 +196,7 @@ public class Program
 
         if (app.Environment.IsEnvironment("Recovery"))
         {
-            RecoveryDatabaseBootstrap.EnsureCreatedAndSeedAsync(app.Services, app.Configuration)
+            RecoveryDatabaseBootstrap.EnsureCreatedAndSeedAsync(app.Services, app.Configuration, app.Environment)
                 .GetAwaiter()
                 .GetResult();
         }

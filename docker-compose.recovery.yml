@@ -89,6 +89,7 @@ services:
       WILLAPP_KEYCLOAK_METADATA_ADDRESS: ${WILLAPP_KEYCLOAK_METADATA_ADDRESS:-http://keycloak:8080/realms/elevate-protector/.well-known/openid-configuration}
       WILLAPP_OIDC_CLIENT_ID: ${WILLAPP_OIDC_CLIENT_ID:-elevate-web}
       WILLAPP_RECOVERY_ADMIN_ACCOUNT_ID: ${WILLAPP_RECOVERY_ADMIN_ACCOUNT_ID:-}
+      Recovery__EnableDemoLookups: ${WILLAPP_RECOVERY_DEMO_LOOKUPS:-false}
       MailSettings__Host: ${WILLAPP_SMTP_HOST:-mailpit}
       MailSettings__Port: ${WILLAPP_SMTP_PORT:-1025}
       MailSettings__DisplayName: Elevate Protector Recovery

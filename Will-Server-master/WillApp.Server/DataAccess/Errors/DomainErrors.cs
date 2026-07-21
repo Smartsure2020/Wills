@@ -15,4 +15,8 @@ public static class DomainErrors
     public static readonly Error AlreadyExists = new(
         "Db.AlreadyExists",
         "Entity already exists");
+
+    public static readonly Error InvalidLookup = new(
+        "Validation.InvalidLookup",
+        "One or more lookup values are not configured for this environment");
 }

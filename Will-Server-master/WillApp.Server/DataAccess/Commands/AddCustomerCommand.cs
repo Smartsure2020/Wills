@@ -27,6 +27,11 @@ public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
 
     public async Task<Result<CustomerDto>> ExecuteAsync(CustomerAddDto input, CancellationToken cancellationToken)
     {
+        if (!await LookupValuesExistAsync(input, cancellationToken))
+        {
+            return Result.Failure<CustomerDto>(DomainErrors.InvalidLookup);
+        }
+
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
         try
@@ -129,5 +134,26 @@ public sealed class AddCustomerCommand : IDbCommand<CustomerAddDto, CustomerDto>
             await transaction.RollbackAsync(cancellationToken);
             return Result.Failure<CustomerDto>(DomainErrors.DbInsert);
         }
+    }
+
+    private async Task<bool> LookupValuesExistAsync(CustomerAddDto input, CancellationToken cancellationToken)
+    {
+        var countryExists = await _context.Country.AnyAsync(c => c.Id == input.CountryId, cancellationToken);
+        var maritalStatusExists = await _context.MartialStatus.AnyAsync(c => c.Id == input.MartialStatusId, cancellationToken);
+        var wishesExists = await _context.Wishes.AnyAsync(c => c.Id == input.WishesId, cancellationToken);
+
+        if (!countryExists || !maritalStatusExists || !wishesExists)
+        {
+            return false;
+        }
+
+        var relationTypeIds = input.Relations
+            .Where(relation => !string.IsNullOrWhiteSpace(relation.FirstName) || !string.IsNullOrWhiteSpace(relation.LastName))
+            .Select(relation => relation.RelationTypeId)
+            .Distinct()
+            .ToList();
+
+        return relationTypeIds.Count == 0
+            || await _context.RelationType.AllAsync(type => relationTypeIds.Contains(type.Id), cancellationToken);
     }
 }
