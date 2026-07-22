@@ -63,3 +63,35 @@
 
 No file belonging to the Gate 5B2A will-intake feature, Gate 4A/4B authorization, or the generic
 Flow/FlowControl/FlowItem pipeline was modified.
+
+## Follow-up fix -- CustomerProfilePage routing gap
+
+### Modified
+
+- `willapp-client-master/WillApp.Client/Pages/CustomerProfilePage.razor` -- removed the old
+  "Start Executor Flow" `AddButton` (previously line 488) and its now-empty wrapping `else`
+  branch; added a new section listing the customer's existing Estate Matters (if any) and a
+  "Create Estate Matter" button gated on `Customer.IntakeStatus == IntakeStatus.Submitted`. Added
+  `@using WillApp.Client.Core.Models` for the `IntakeStatus` enum reference. The old "Assign
+  Flow" modal and `StartExecutorFlow` button inside it are untouched (now simply unreachable,
+  since nothing opens `_assignModalState` anymore).
+- `willapp-client-master/WillApp.Client/Pages/CustomerProfilePage.razor.cs` -- injected
+  `IEstateMatterRestService`; added `EstateMatters` list, `LoadEstateMattersAsync()` (called from
+  `OnInitializedAsync`, filters `IEstateMatterRestService.List()` by `CustomerId`), and
+  `CreateEstateMatter(bool confirmDuplicate)` (posts to `EstateMatterCreateRequest`, navigates to
+  `_navigator.GoToEstateMatterDetail(response.Content)` on success, surfaces a duplicate-matter
+  conflict / generic error otherwise). `OnExecutorFlowClick`/`StartExecutorFlow` and the
+  `IFlowRestService.CreateControl` call are unchanged.
+- `Will-Server-master/WillApp.Server/DataAccess/Dtos/Responses/CustomerDto.cs` -- additive
+  `IntakeStatus` field so `GetCustomerController`'s response can drive the new button's
+  visibility.
+- `Will-Server-master/WillApp.Server/DataAccess/Mappings/CustomerEntityMappings.cs` -- maps the
+  new field in `MapToDetailedCustomerDto`.
+- `willapp-client-master/WillApp.Client/Core/Models/CustomerDto.cs` -- matching additive
+  `IntakeStatus` field on the client DTO.
+- `Will-Server-master/WillApp.Server.RecoveryTests/RecoveryGate5B2BTests.cs` -- 5 new tests (see
+  `08_TEST_RESULTS.md`).
+
+Not touched by this fix: `EstateMatterController.cs`, the Gate 5B2B data model/migration, the
+Flow/FlowControl/FlowItem entities, `CreateFlowControlController.cs`, or the
+`/api/Flow/CreateControl` endpoint.

@@ -26,5 +26,6 @@ public sealed class CustomerDto
     public DateTime DateOfBirth { get; set; }
     public DateTime DateCreated { get; set; }
     public string CreatedBy { get; set; } = string.Empty;
+    public IntakeStatus IntakeStatus { get; set; }
     public List<RelationDto> Relations { get; set; } = [];
 }

@@ -1,5 +1,6 @@
 ﻿@page "/customer/profile/{CustomerId:int}"
 @using WillApp.Client.Core
+@using WillApp.Client.Core.Models
 
 <PageTitle>Profile</PageTitle>
 
@@ -480,13 +481,43 @@
         {
             <ExecutorCardItem FlowInfo="@ExecutorFlow"/>
         }
-        else
+    }
+</section>
+
+<section class="desktop-only flex flex-col gap-3">
+    @if (EstateMatters.Any())
+    {
+        <div class="flex flex-wrap items-center gap-3">
+            @foreach (var matter in EstateMatters)
+            {
+                <button type="button" class="secondary-action" @onclick="() => _navigator.GoToEstateMatterDetail(matter.Id)">
+                    <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                    Estate Matter @matter.MatterReference (@matter.StatusText)
+                </button>
+            }
+        </div>
+    }
+
+    @if (!CurrentIdentity.IsCustomer && Customer.IntakeStatus == IntakeStatus.Submitted)
+    {
+        <div class="self-start">
+            <AddButton Text=" Create Estate Matter" OnClick="@(() => CreateEstateMatter(false))"/>
+        </div>
+
+        @if (_duplicateMatterWarning)
         {
-            <div class="self-start">
-                @if (!CurrentIdentity.IsCustomer)
-                {
-                    <AddButton Text=" Start Executor Flow" OnClick="OnExecutorFlowClick"/>
-                }
+            <div role="alert" class="alert alert-warning text-sm max-w-[600px]">
+                <span>An open Estate Matter already exists for this customer.</span>
+                <button type="button" class="secondary-action" @onclick="() => CreateEstateMatter(true)">
+                    Create another anyway
+                </button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(_createMatterError))
+        {
+            <div role="alert" class="alert alert-warning text-sm max-w-[600px]">
+                <span>@_createMatterError</span>
             </div>
         }
     }

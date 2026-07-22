@@ -7,10 +7,11 @@ cd Will-Server-master/WillApp.Server.RecoveryTests
 dotnet test --nologo -v quiet
 ```
 
-Result: **114 total, 114 passed, 0 failed, 0 skipped** (Gate 3A + Gate 5B2A + Gate 5B2B combined
-in one test project/assembly).
+Result: **119 total, 119 passed, 0 failed, 0 skipped** (Gate 3A + Gate 5B2A + Gate 5B2B, including
+the follow-up CustomerProfilePage routing fix, combined in one test project/assembly).
 
-`RecoveryGate5B2BTests.cs` contributes 30 of those 114 cases:
+`RecoveryGate5B2BTests.cs` contributes 35 of those 119 cases (30 from the original gate + 5 from
+the routing fix below):
 
 - **Template (6 tests)**: exactly 28 ordered steps; first/last step wording; the
   management-supplied day/rand/percentage figures are retained as plain note text (never
@@ -42,6 +43,13 @@ in one test project/assembly).
   status-colour classes.
 - **Regression (2 tests)**: the generic Flow entities are untouched by this gate; `WillIntakeController`
   still exposes its Gate 5B2A endpoints.
+- **CustomerProfilePage routing fix (5 tests)**: the "Create Estate Matter" button exists and is
+  gated on `Customer.IntakeStatus == IntakeStatus.Submitted`; the old "Start Executor Flow" text
+  is no longer present; existing Estate Matters for the customer are listed with working
+  navigation; the click handler posts to `EstateMatterCreateRequest` and navigates via
+  `_navigator.GoToEstateMatterDetail(response.Content)`; `StartExecutorFlow` and the server's
+  `/api/Flow/CreateControl` endpoint are confirmed still present/untouched; `CustomerDto`
+  (server + client) exposes the new `IntakeStatus` field used for gating.
 
 ## Regression fix required in an existing test
 
@@ -58,8 +66,11 @@ fails loudly if any *unexpected* table appears or disappears.
   new entity classes, the same long-standing pattern already present on every other entity in
   this codebase, e.g. `Customer.CreatedByAccount`). No new warning *category* was introduced.
 - **Client** (`dotnet build --no-incremental` on `WillApp.Client.csproj`, RECOVERY_LOCAL
-  configuration): 0 errors, 114 warnings, **0 of which originate from the new Estate Matter
-  files**.
+  configuration): originally 0 errors, 114 warnings, 0 from the new Estate Matter files. After
+  the `CustomerProfilePage` routing fix: 0 errors, **115 warnings** (+1) -- the single new one is
+  `CS8618` on the newly injected `_estateMatterRestService` property, the same long-standing
+  pattern already present on every other injected service in that same file (e.g.
+  `_componentService`, `_toastService`). No new warning *category* was introduced.
 
 See `11_COMMANDS_RUN.md` for the exact commands and `12_REMAINING_LIMITATIONS.md` for what could
 not be executed in this sandbox.

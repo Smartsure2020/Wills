@@ -27,5 +27,6 @@ public sealed class CustomerDto
     public string Broker { get; set; } = string.Empty;
     public string BrokerName { get; set; } = string.Empty;
     public string CreatedBy { get; set; } = string.Empty;
+    public int IntakeStatus { get; set; }
     public List<RelationDto> Relations { get; set; } = [];
 }

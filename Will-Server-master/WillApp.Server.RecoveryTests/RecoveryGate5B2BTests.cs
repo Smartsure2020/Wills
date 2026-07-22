@@ -478,6 +478,69 @@ public sealed class RecoveryGate5B2BTests
     }
 
     // ------------------------------------------------------------------
+    // Fix: CustomerProfilePage routes to the Estate Matter flow, not the old Flow pipeline
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void CustomerProfilePageShowsCreateEstateMatterButtonOnlyWhenIntakeIsSubmitted()
+    {
+        var razor = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerProfilePage.razor");
+
+        Assert.Contains("Customer.IntakeStatus == IntakeStatus.Submitted", razor);
+        Assert.Contains("Create Estate Matter", razor);
+
+        // The old, unconditional "Start Executor Flow" trigger must no longer be reachable from
+        // the profile page -- the old Flow feature itself (method + endpoint) is untouched
+        // elsewhere, only the routing from this page changed.
+        Assert.DoesNotContain("Start Executor Flow", razor);
+    }
+
+    [Fact]
+    public void CustomerProfilePageListsExistingEstateMattersForTheCustomer()
+    {
+        var razor = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerProfilePage.razor");
+        Assert.Contains("EstateMatters.Any()", razor);
+        Assert.Contains("_navigator.GoToEstateMatterDetail(matter.Id)", razor);
+    }
+
+    [Fact]
+    public void CreateEstateMatterHandlerPostsToEstateMatterCreateAndNavigatesToTheNewMattersDetailPage()
+    {
+        var codeBehind = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerProfilePage.razor.cs");
+
+        Assert.Contains("private async Task CreateEstateMatter(bool confirmDuplicate = false)", codeBehind);
+        Assert.Contains("_estateMatterRestService.Create(new EstateMatterCreateRequest", codeBehind);
+        Assert.Contains("CustomerId = CustomerId,", codeBehind);
+        Assert.Contains("_navigator.GoToEstateMatterDetail(response.Content);", codeBehind);
+    }
+
+    [Fact]
+    public void OldExecutorFlowMethodAndFlowControlEndpointAreUntouchedByTheRoutingFix()
+    {
+        // Additive-only rule: the old Flow-based executor pipeline stays fully intact, it is
+        // simply no longer reachable from CustomerProfilePage's primary action.
+        var codeBehind = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerProfilePage.razor.cs");
+        Assert.Contains("private async Task StartExecutorFlow()", codeBehind);
+        Assert.Contains("_flowRestService.CreateControl(ExecutorRequest)", codeBehind);
+
+        var flowController = Read("Will-Server-master", "WillApp.Server", "Controllers", "Flows", "Commands", "CreateFlowControl", "CreateFlowControlController.cs");
+        Assert.Contains("EndpointProvider.Flow.CreateControl", flowController);
+    }
+
+    [Fact]
+    public void CustomerDtoExposesIntakeStatusSoTheProfilePageCanGateTheNewButton()
+    {
+        var serverDto = Read("Will-Server-master", "WillApp.Server", "DataAccess", "Dtos", "Responses", "CustomerDto.cs");
+        Assert.Contains("public int IntakeStatus { get; set; }", serverDto);
+
+        var mapping = Read("Will-Server-master", "WillApp.Server", "DataAccess", "Mappings", "CustomerEntityMappings.cs");
+        Assert.Contains("IntakeStatus = c.IntakeStatus,", mapping);
+
+        var clientDto = Read("willapp-client-master", "WillApp.Client", "Core", "Models", "CustomerDto.cs");
+        Assert.Contains("public IntakeStatus IntakeStatus { get; set; }", clientDto);
+    }
+
+    // ------------------------------------------------------------------
     // Regression - Gate 4A/4B, 5B2A and generic Flow infra must be untouched
     // ------------------------------------------------------------------
 

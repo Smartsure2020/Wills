@@ -35,6 +35,21 @@ built:
 - Template versioning beyond v1 (retiring v1, introducing v2, migrating in-flight matters) was
   designed for (the data model supports it) but not exercised in this gate, since only v1 exists.
 
+## Known issues out of scope for this gate
+
+Two previously-reported issues are explicitly **out of scope** for Gate 5B2B and were left
+untouched by both the gate and its follow-up routing fix; they belong to a future convergence
+gate that reconciles the will-intake, executor, and customer-profile flows as a whole:
+
+- **Issue #1 -- hanging submit.** A reported hang on submit elsewhere in the application. Not
+  investigated or touched here.
+- **Issue #2 -- Customers section stale status.** The Customers list/section reportedly shows a
+  stale status that doesn't reflect current state. Not investigated or touched here.
+
+The `CustomerProfilePage` routing fix in this gate only replaced the Estate-Matter-entry-point
+button and added the minimal `IntakeStatus` plumbing needed to gate it; it does not attempt to
+address either of the above.
+
 ## Environment limitations encountered while validating this gate
 
 - **Docker/Keycloak-backed authenticated smoke test and full interactive browser acceptance were

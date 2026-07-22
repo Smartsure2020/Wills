@@ -67,6 +67,7 @@ public static class CustomerEntityMappings
                 //CreatedBy = c.CreatedByAccount.FirstName + " " + c.CreatedByAccount.LastName,
                 DateCreated = c.DateCreated,
                 DateOfBirth = c.DateOfBirth,
+                IntakeStatus = c.IntakeStatus,
                 Relations = c.CustomerRelations
                     .Select(r => new RelationDto()
                     {

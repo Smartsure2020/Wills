@@ -19,6 +19,7 @@ public sealed partial class CustomerProfilePage
     [Inject] private IFlowRestService _flowRestService { get; set; }
     [Inject] private IDocumentRestService _documentRestService { get; set; }
     [Inject] private IAccountRestService _accountRestService { get; set; }
+    [Inject] private IEstateMatterRestService _estateMatterRestService { get; set; }
     [Inject] private INavigatorService _navigator { get; set; }
     [Inject] private IToastService _toastService { get; set; }
     [Inject] private IJSRuntime _jsRuntime { get; set; }
@@ -33,7 +34,12 @@ public sealed partial class CustomerProfilePage
     PagedList<AccountDto> Accounts { get; set; } = new();
     CreateFlowRequest ExecutorRequest { get; set; } = new() { FlowTypeId = 3 };
 
+    List<EstateMatterListItem> EstateMatters { get; set; } = [];
+
     bool _addModalState, _assignModalState, _newVersionModal, _versionHistoryModalState, _showCalculation;
+    bool _isCreatingMatter;
+    bool _duplicateMatterWarning;
+    string? _createMatterError;
 
     DocumentAddRequest AddRequest { get; set; } = new();
     DocumentUpdateRequest UpdateRequest { get; set; } = new();
@@ -58,6 +64,7 @@ public sealed partial class CustomerProfilePage
             await HandleUpdateFlowAsync();
             ExecutorFlow = await GetFlowAsync(3);
             await FetchDocumentAsync(0);
+            await LoadEstateMattersAsync();
         }
         catch (Exception ex)
         {
@@ -65,6 +72,67 @@ public sealed partial class CustomerProfilePage
         }
         finally
         {
+            LoadingHandler.StopLoading();
+        }
+    }
+
+    private async Task LoadEstateMattersAsync()
+    {
+        try
+        {
+            var allMatters = await _estateMatterRestService.List();
+            EstateMatters = allMatters.Where(m => m.CustomerId == CustomerId).ToList();
+        }
+        catch
+        {
+            // Non-fatal: the profile page still functions without the Estate Matter summary.
+        }
+    }
+
+    private async Task CreateEstateMatter(bool confirmDuplicate = false)
+    {
+        if (_isCreatingMatter)
+        {
+            return;
+        }
+
+        _isCreatingMatter = true;
+        _createMatterError = null;
+        _duplicateMatterWarning = false;
+        LoadingHandler.StartLoading();
+
+        try
+        {
+            var response = await _estateMatterRestService.Create(new EstateMatterCreateRequest
+            {
+                CustomerId = CustomerId,
+                ConfirmDuplicate = confirmDuplicate
+            });
+
+            if (response.IsSuccessStatusCode)
+            {
+                _navigator.GoToEstateMatterDetail(response.Content);
+                return;
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                _duplicateMatterWarning = true;
+            }
+            else
+            {
+                _createMatterError = "Unable to create the Estate Matter. Please try again.";
+                _toastService.ShowToast(ToastLevel.Error, "Unable to create the Estate Matter");
+            }
+        }
+        catch
+        {
+            _createMatterError = "Unable to reach the API to create this Estate Matter.";
+            _toastService.ShowToast(ToastLevel.Error, "Unable to reach the API to create this Estate Matter");
+        }
+        finally
+        {
+            _isCreatingMatter = false;
             LoadingHandler.StopLoading();
         }
     }

@@ -19,7 +19,29 @@ audited. Branch: `recovery/gate-5b2b-estate-executor-workflow`, based on Gate 5B
   `CanAccessChecklistItemAsync`.
 - Blazor pages: `EstateMatterListPage`, `EstateMatterDetailPage`, with the executor checklist UI
   (status colours + always-visible status text, Date, By Who, notes, N/A reason, history).
-- `RecoveryGate5B2BTests.cs` -- 30 new test cases.
+- `RecoveryGate5B2BTests.cs` -- 30 new test cases (see below for 5 more added by the follow-up fix).
+
+## Follow-up fix: CustomerProfilePage routing gap
+
+The initial gate landed `EstateMatterListPage`/`EstateMatterDetailPage` but nothing in the
+application actually routed to them -- `CustomerProfilePage.razor` still only offered the old,
+Flow-based "Start Executor Flow" button. Fixed in commit `fix: route customer profile to new
+estate matter flow`:
+
+- `CustomerProfilePage` now shows a **"Create Estate Matter"** button, gated solely on
+  `Customer.IntakeStatus == IntakeStatus.Submitted`, which `POST`s to `/api/EstateMatter/Create`
+  and navigates to the new matter's detail page.
+- If the customer already has one or more Estate Matters, links to each are shown alongside the
+  create button.
+- The old "Start Executor Flow" button/trigger was removed from the profile page; the underlying
+  `StartExecutorFlow` method, its "Assign Flow" modal, and the server's
+  `/api/Flow/CreateControl` endpoint were **not** touched (additive-only) -- they are simply no
+  longer reachable from this page.
+- `CustomerDto` (server and client) gained an additive `IntakeStatus` field so the client can
+  gate the button.
+- 5 more tests were added to `RecoveryGate5B2BTests.cs` (119 total now), following this
+  codebase's established source-verification convention rather than a component-rendering
+  harness (no bUnit is set up in this repo).
 
 ## What was explicitly NOT built (per the gate's non-negotiable rules)
 
