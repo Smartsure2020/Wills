@@ -56,4 +56,17 @@ public static class EndpointProvider
         public const string Submit = nameof(Submit);
         public const string Reopen = nameof(Reopen);
     }
+
+    public sealed class EstateMatter
+    {
+        public const string Create = nameof(Create);
+        public const string Get = nameof(Get);
+        public const string List = nameof(List);
+        public const string AssignOwner = nameof(AssignOwner);
+        public const string Close = nameof(Close);
+        public const string Reopen = nameof(Reopen);
+        public const string TransitionItem = nameof(TransitionItem);
+        public const string ItemHistory = nameof(ItemHistory);
+        public const string LinkDocument = nameof(LinkDocument);
+    }
 }

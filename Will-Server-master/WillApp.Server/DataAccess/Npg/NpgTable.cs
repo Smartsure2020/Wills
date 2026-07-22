@@ -22,4 +22,12 @@ public static class NpgTable
     public const string Wishes = "wishes";
     public const string NextOfKin = "next_of_kin";
     public const string CustomerWishes = "customer_wishes";
+
+    public const string EstateMatter = "estate_matter";
+    public const string ChecklistTemplate = "checklist_template";
+    public const string ChecklistTemplateItem = "checklist_template_item";
+    public const string ChecklistInstance = "checklist_instance";
+    public const string ChecklistInstanceItem = "checklist_instance_item";
+    public const string ChecklistItemHistory = "checklist_item_history";
+    public const string ChecklistItemDocument = "checklist_item_document";
 }

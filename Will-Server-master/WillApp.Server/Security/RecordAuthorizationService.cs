@@ -144,4 +144,38 @@ public sealed class RecordAuthorizationService : IRecordAuthorizationService
                 || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
                 cancellationToken);
     }
+
+    public async Task<bool> CanAccessEstateMatterAsync(int estateMatterId, CancellationToken cancellationToken)
+    {
+        if (estateMatterId <= 0) return false;
+
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        return await _context.EstateMatter
+            .Where(c => c.Id == estateMatterId)
+            .AnyAsync(c => c.AssignedOwner == accountId
+                || c.CreatedBy == accountId
+                || c.Customer.AssignedTo == accountId
+                || c.Customer.CreatedBy == accountId
+                || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
+                cancellationToken);
+    }
+
+    public async Task<bool> CanAccessChecklistItemAsync(int checklistInstanceItemId, CancellationToken cancellationToken)
+    {
+        if (checklistInstanceItemId <= 0) return false;
+
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        return await _context.ChecklistInstanceItem
+            .Where(c => c.Id == checklistInstanceItemId)
+            .AnyAsync(c => c.ChecklistInstance.EstateMatter.AssignedOwner == accountId
+                || c.ChecklistInstance.EstateMatter.CreatedBy == accountId
+                || c.ChecklistInstance.EstateMatter.Customer.AssignedTo == accountId
+                || c.ChecklistInstance.EstateMatter.Customer.CreatedBy == accountId
+                || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
+                cancellationToken);
+    }
 }

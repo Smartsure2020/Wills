@@ -22,5 +22,6 @@ public sealed class Document
 
     public ICollection<Document> Children { get; set; } = new HashSet<Document>();
     public ICollection<FlowItemDocument> FlowItemDocuments { get; set; } = new HashSet<FlowItemDocument>();
+    public ICollection<ChecklistItemDocument> ChecklistItemDocuments { get; set; } = new HashSet<ChecklistItemDocument>();
     public ICollection<DocumentVersion> Versions { get; set; } = new HashSet<DocumentVersion>();
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Contexts;
 using WillApp.Server.DataAccess.Entities;
+using WillApp.Server.DataAccess.Enums;
 
 namespace WillApp.Server.DataAccess.Recovery;
 
@@ -13,7 +14,9 @@ public static class RecoveryDatabaseBootstrap
 
         await context.Database.EnsureCreatedAsync();
         await ApplyGate5B2AMigrationAsync(context);
+        await ApplyGate5B2BMigrationAsync(context);
         await SeedTechnicalRowsAsync(context, configuration);
+        await SeedChecklistTemplateV1Async(context);
 
         if (environment.IsEnvironment("Recovery") && RecoveryDemoLookupCatalog.IsEnabled(configuration))
         {
@@ -51,6 +54,83 @@ public static class RecoveryDatabaseBootstrap
         }
 
         await context.Database.ExecuteSqlRawAsync(script);
+    }
+
+    /// <summary>
+    /// Applies the Gate 5B2B estate matter / executor checklist schema additions (new tables
+    /// only). Additive and idempotent (CREATE TABLE/INDEX IF NOT EXISTS), safe to re-run against
+    /// both a fresh database created moments earlier by EnsureCreatedAsync and an existing
+    /// production database.
+    /// </summary>
+    private static async Task ApplyGate5B2BMigrationAsync(ApplicationDbContext context)
+    {
+        var scriptPath = Path.Combine(AppContext.BaseDirectory, "DataAccess", "Schema", "Migration_Gate5B2B.sql");
+
+        if (!File.Exists(scriptPath))
+        {
+            scriptPath = Path.Combine(Directory.GetCurrentDirectory(), "DataAccess", "Schema", "Migration_Gate5B2B.sql");
+        }
+
+        if (!File.Exists(scriptPath))
+        {
+            return;
+        }
+
+        var script = await File.ReadAllTextAsync(scriptPath);
+
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            return;
+        }
+
+        await context.Database.ExecuteSqlRawAsync(script);
+    }
+
+    /// <summary>
+    /// Seeds the approved version-1, 28-step executor checklist template. Guarded on
+    /// (code, version) so restarts never duplicate rows; never mutates a template version that
+    /// already exists (later corrections require a new version).
+    /// </summary>
+    private static async Task SeedChecklistTemplateV1Async(ApplicationDbContext context)
+    {
+        var existingTemplate = await context.ChecklistTemplate.FirstOrDefaultAsync(t =>
+            t.Code == ExecutorChecklistTemplateV1Catalog.TemplateCode
+            && t.Version == ExecutorChecklistTemplateV1Catalog.TemplateVersion);
+
+        if (existingTemplate is not null)
+        {
+            return;
+        }
+
+        var template = new ChecklistTemplate
+        {
+            Code = ExecutorChecklistTemplateV1Catalog.TemplateCode,
+            Version = ExecutorChecklistTemplateV1Catalog.TemplateVersion,
+            Title = ExecutorChecklistTemplateV1Catalog.TemplateTitle,
+            EffectiveFrom = DateTime.UtcNow,
+            ApprovalStatus = (int)ChecklistTemplateApprovalStatus.ManagementSupplied,
+            DateCreated = DateTime.UtcNow,
+            CreatedBy = null
+        };
+
+        context.ChecklistTemplate.Add(template);
+        await context.SaveChangesAsync();
+
+        foreach (var step in ExecutorChecklistTemplateV1Catalog.Steps)
+        {
+            context.ChecklistTemplateItem.Add(new ChecklistTemplateItem
+            {
+                TemplateId = template.Id,
+                SequenceNumber = step.SequenceNumber,
+                ActionVerb = step.ActionVerb,
+                Title = step.Title,
+                Note = step.Note,
+                LegalReviewStatus = (int)ChecklistLegalReviewStatus.ManagementSuppliedUnverified,
+                Active = true
+            });
+        }
+
+        await context.SaveChangesAsync();
     }
 
     private static async Task SeedTechnicalRowsAsync(ApplicationDbContext context, IConfiguration configuration)

@@ -16,4 +16,6 @@ public interface INavigatorService
     void GoToWillIntake(int id);
     void GoToWillIntakeList();
     void GoToWillIntakeDetail(int id);
+    void GoToEstateMatterList();
+    void GoToEstateMatterDetail(int id);
 }

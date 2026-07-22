@@ -1,0 +1,183 @@
+@page "/estate/detail/{EstateMatterId:int}"
+@using WillApp.Client.Core.Models
+
+<PageTitle>Estate Matter Detail</PageTitle>
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading" />
+
+<main class="intake-detail-page estate-detail-page">
+    <header class="intake-detail-header">
+        <div>
+            <button type="button" class="secondary-action" @onclick="GoBackToList">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                Back to Estate Matters
+            </button>
+            <p class="form-eyebrow">Estate administration</p>
+            <h1>Estate Matter Detail</h1>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(LoadError))
+    {
+        <div class="submit-error-banner" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            <span>@LoadError</span>
+            <button type="button" class="secondary-action" @onclick="LoadAsync">Retry</button>
+        </div>
+    }
+    else if (Matter is not null)
+    {
+        <div class="estate-legal-disclaimer" role="note">
+            <i class="ri-information-line" aria-hidden="true"></i>
+            <span>@Matter.LegalReviewDisclaimer</span>
+        </div>
+
+        <div class="detail-meta">
+            <span><strong>Reference:</strong> @Matter.MatterReference</span>
+            <span><strong>Customer:</strong> <button type="button" class="link-button" @onclick="GoToCustomer">@Matter.Customer</button></span>
+            <span><strong>Owner:</strong> @(Matter.AssignedOwnerName ?? "Unassigned")</span>
+            <span><strong>Status:</strong> <span class="@MatterStatusBadgeClass(Matter.Status)">@Matter.StatusText</span></span>
+            <span><strong>Opened:</strong> @Matter.OpenedDate.ToString("dd MMM yyyy")</span>
+        </div>
+
+        <section class="form-card estate-progress-card">
+            <h3>Checklist Progress</h3>
+            <p class="estate-progress-summary">@ProgressLabel(Matter.Progress.ApplicableCompletionPercent)</p>
+            <div class="estate-progress-counts">
+                <span class="checklist-status checklist-status-todo">To Do: @Matter.Progress.ToDoCount</span>
+                <span class="checklist-status checklist-status-done">Done: @Matter.Progress.DoneCount</span>
+                <span class="checklist-status checklist-status-na">Not Applicable: @Matter.Progress.NotApplicableCount</span>
+            </div>
+        </section>
+
+        <div class="estate-filter-row">
+            <label for="statusFilter">Filter by status</label>
+            <select id="statusFilter" @bind="_statusFilter">
+                <option value="All">All steps</option>
+                <option value="ToDo">To Do</option>
+                <option value="Done">Done</option>
+                <option value="NotApplicable">Not Applicable</option>
+            </select>
+        </div>
+
+        <ol class="estate-checklist">
+            @foreach (var item in FilteredItems)
+            {
+                var state = RowState(item.Id);
+                <li class="form-card estate-checklist-row">
+                    <div class="estate-checklist-row-header">
+                        <span class="estate-step-number">Step @item.SequenceNumber</span>
+                        <span class="estate-step-title"><strong>@item.ActionVerb</strong> — @item.Title</span>
+                        <span class="@StatusColourClass(item.Status)">@item.StatusText</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Note))
+                    {
+                        <p class="estate-step-note">@item.Note</p>
+                    }
+
+                    <dl class="detail-grid estate-step-grid">
+                        <dt>Date</dt><dd>@(item.StatusDate?.ToString("dd MMM yyyy HH:mm") ?? "—")</dd>
+                        <dt>By Who</dt><dd>@(item.ActorDisplayName ?? "—")</dd>
+                        @if (item.Status == ChecklistItemStatus.NotApplicable)
+                        {
+                            <dt>N/A reason</dt><dd>@item.NotApplicableReason</dd>
+                        }
+                    </dl>
+
+                    <div class="estate-step-actions">
+                        @if (item.Status == ChecklistItemStatus.ToDo)
+                        {
+                            <button type="button" class="submit-action" disabled="@state.IsSaving" @onclick="() => MarkDone(item)">
+                                @(state.IsSaving ? "Saving..." : "Mark Done")
+                            </button>
+                            <button type="button" class="secondary-action" disabled="@state.IsSaving" @onclick="() => StartMarkNotApplicable(item.Id)">
+                                Mark Not Applicable
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="secondary-action" disabled="@state.IsSaving" @onclick="() => StartReopenConfirm(item.Id)">
+                                Reopen to To Do
+                            </button>
+                        }
+                        <button type="button" class="secondary-action" @onclick="() => ToggleHistory(item.Id)">
+                            @(state.HistoryExpanded ? "Hide history" : "View history")
+                        </button>
+                    </div>
+
+                    @if (state.ShowNotApplicableInput)
+                    {
+                        <div class="estate-inline-confirm">
+                            <label for="@($"na-reason-{item.Id}")">Reason (required)</label>
+                            <textarea id="@($"na-reason-{item.Id}")" @bind="state.NotApplicableReasonDraft"></textarea>
+                            <div class="estate-inline-confirm-actions">
+                                <button type="button" class="submit-action" disabled="@state.IsSaving" @onclick="() => ConfirmMarkNotApplicable(item)">Confirm</button>
+                                <button type="button" class="secondary-action" @onclick="() => CancelMarkNotApplicable(item.Id)">Cancel</button>
+                            </div>
+                        </div>
+                    }
+
+                    @if (state.ShowReopenConfirm)
+                    {
+                        <div class="estate-inline-confirm" role="alert">
+                            <span>This clears the completion / Not Applicable details recorded on this step. Continue?</span>
+                            <div class="estate-inline-confirm-actions">
+                                <button type="button" class="submit-action" disabled="@state.IsSaving" @onclick="() => ConfirmReopenToToDo(item)">Yes, reopen</button>
+                                <button type="button" class="secondary-action" @onclick="() => CancelReopenConfirm(item.Id)">Cancel</button>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(state.Error))
+                    {
+                        <div class="submit-error-banner" role="alert">
+                            <i class="ri-error-warning-line" aria-hidden="true"></i>
+                            <span>@state.Error</span>
+                        </div>
+                    }
+
+                    <div class="estate-step-notes-row">
+                        <label for="@($"notes-{item.Id}")">Notes</label>
+                        <textarea id="@($"notes-{item.Id}")" @bind="state.NotesDraft" placeholder="Optional notes"></textarea>
+                        <label for="@($"assigned-{item.Id}")">Assigned user (account id)</label>
+                        <input id="@($"assigned-{item.Id}")" type="text" @bind="state.AssignedToDraft" placeholder="Optional" />
+                        <button type="button" class="secondary-action" disabled="@state.IsSaving" @onclick="() => SaveNotesAndAssignment(item)">
+                            Save notes / assignment
+                        </button>
+                    </div>
+
+                    @if (state.HistoryExpanded)
+                    {
+                        <div class="estate-history-panel">
+                            @if (state.HistoryLoading)
+                            {
+                                <p>Loading history...</p>
+                            }
+                            else if (state.History is null || state.History.Count == 0)
+                            {
+                                <p class="empty-family-state">No history recorded yet.</p>
+                            }
+                            else
+                            {
+                                <ul>
+                                    @foreach (var entry in state.History)
+                                    {
+                                        <li>
+                                            <span>@entry.OccurredAt.ToString("dd MMM yyyy HH:mm")</span>
+                                            <span>@(entry.PreviousStatusText ?? "—") → @entry.NewStatusText</span>
+                                            <span>@entry.ActorDisplayName</span>
+                                            @if (!string.IsNullOrWhiteSpace(entry.Notes))
+                                            {
+                                                <span>@entry.Notes</span>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</main>

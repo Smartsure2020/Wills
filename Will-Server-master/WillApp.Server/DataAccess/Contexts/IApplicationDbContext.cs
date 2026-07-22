@@ -30,6 +30,14 @@ public interface IApplicationDbContext
     DbSet<RelationType> RelationType { get; }
     DbSet<Wishes> Wishes { get;  }
 
+    DbSet<EstateMatter> EstateMatter { get; }
+    DbSet<ChecklistTemplate> ChecklistTemplate { get; }
+    DbSet<ChecklistTemplateItem> ChecklistTemplateItem { get; }
+    DbSet<ChecklistInstance> ChecklistInstance { get; }
+    DbSet<ChecklistInstanceItem> ChecklistInstanceItem { get; }
+    DbSet<ChecklistItemHistory> ChecklistItemHistory { get; }
+    DbSet<ChecklistItemDocument> ChecklistItemDocument { get; }
+
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -48,4 +48,12 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Relation> Relation { get; set; }
     public DbSet<RelationType> RelationType { get; set; }
     public DbSet<Wishes> Wishes { get; set; }
+
+    public DbSet<EstateMatter> EstateMatter { get; set; }
+    public DbSet<ChecklistTemplate> ChecklistTemplate { get; set; }
+    public DbSet<ChecklistTemplateItem> ChecklistTemplateItem { get; set; }
+    public DbSet<ChecklistInstance> ChecklistInstance { get; set; }
+    public DbSet<ChecklistInstanceItem> ChecklistInstanceItem { get; set; }
+    public DbSet<ChecklistItemHistory> ChecklistItemHistory { get; set; }
+    public DbSet<ChecklistItemDocument> ChecklistItemDocument { get; set; }
 }

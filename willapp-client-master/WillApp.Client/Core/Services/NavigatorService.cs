@@ -25,4 +25,6 @@ public sealed class NavigatorService : INavigatorService
     public void GoToWillIntake(int id) => _navManager.NavigateTo($"/intake/{id}");
     public void GoToWillIntakeList() => _navManager.NavigateTo("/intake/list");
     public void GoToWillIntakeDetail(int id) => _navManager.NavigateTo($"/intake/detail/{id}");
+    public void GoToEstateMatterList() => _navManager.NavigateTo("/estate/list");
+    public void GoToEstateMatterDetail(int id) => _navManager.NavigateTo($"/estate/detail/{id}");
 }

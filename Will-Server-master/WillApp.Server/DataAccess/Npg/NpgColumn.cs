@@ -135,6 +135,59 @@ public static class NpgColumn
         public const string Memorial = "memorial";
     }
 
+    public sealed class EstateMatter
+    {
+        public const string MatterReference = "matter_reference";
+        public const string Status = "status";
+        public const string OpenedDate = "opened_date";
+        public const string ClosedDate = "closed_date";
+        public const string AssignedOwner = "assigned_owner";
+        public const string EstateMatterId = "estate_matter_id";
+    }
+
+    public sealed class ChecklistTemplate
+    {
+        public const string Code = "code";
+        public const string Version = "version";
+        public const string EffectiveFrom = "effective_from";
+        public const string RetiredAt = "retired_at";
+        public const string ApprovalStatus = "approval_status";
+        public const string TemplateId = "template_id";
+    }
+
+    public sealed class ChecklistTemplateItem
+    {
+        public const string SequenceNumber = "sequence_number";
+        public const string ActionVerb = "action_verb";
+        public const string Note = "note";
+        public const string LegalReviewStatus = "legal_review_status";
+        public const string RuleMetadataJson = "rule_metadata_json";
+        public const string TemplateItemId = "template_item_id";
+    }
+
+    public sealed class ChecklistInstance
+    {
+        public const string ChecklistInstanceId = "checklist_instance_id";
+    }
+
+    public sealed class ChecklistInstanceItem
+    {
+        public const string Status = "status";
+        public const string StatusDate = "status_date";
+        public const string ActorAccountId = "actor_account_id";
+        public const string NotApplicableReason = "na_reason";
+        public const string CompletedAt = "completed_at";
+        public const string ChecklistInstanceItemId = "checklist_instance_item_id";
+    }
+
+    public sealed class ChecklistItemHistory
+    {
+        public const string PreviousStatus = "previous_status";
+        public const string NewStatus = "new_status";
+        public const string OccurredAt = "occurred_at";
+        public const string CorrelationId = "correlation_id";
+    }
+
     public sealed class Flow
     {
         public const string ClientRequestId = "client_request_id";

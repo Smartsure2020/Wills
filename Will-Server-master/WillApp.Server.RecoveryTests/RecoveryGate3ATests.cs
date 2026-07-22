@@ -44,10 +44,20 @@ public sealed class RecoveryGate3ATests
             "relation_type",
             "wishes",
             "next_of_kin",
-            "customer_wishes"
+            "customer_wishes",
+            "estate_matter",
+            "checklist_template",
+            "checklist_template_item",
+            "checklist_instance",
+            "checklist_instance_item",
+            "checklist_item_history",
+            "checklist_item_document"
         };
 
-        Assert.Equal(23, tables.Count);
+        // Gate 5B2B adds 7 new tables (estate_matter, checklist_template, checklist_template_item,
+        // checklist_instance, checklist_instance_item, checklist_item_history,
+        // checklist_item_document) on top of the 23 tables Gate 5B2A left behind.
+        Assert.Equal(30, tables.Count);
         Assert.All(expected, table => Assert.Contains(table, tables));
     }
 
