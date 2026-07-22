@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using WillApp.Server.DataAccess.Entities;
 
@@ -12,6 +12,8 @@ public interface IApplicationDbContext
     DbSet<CalculationItemType> CalculationItemType { get; }
     DbSet<Country> Country { get; }
     DbSet<Customer> Customer { get; }
+    DbSet<Entities.NextOfKin> NextOfKin { get; }
+    DbSet<Entities.CustomerWishes> CustomerWishes { get; }
     DbSet<CustomerRelation> CustomerRelation { get; }
     DbSet<Document> Document { get; }
     DbSet<DocumentTemplate> DocumentTemplate { get; }

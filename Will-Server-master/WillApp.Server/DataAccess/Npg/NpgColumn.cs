@@ -1,4 +1,4 @@
-﻿namespace WillApp.Server.DataAccess.Npg;
+namespace WillApp.Server.DataAccess.Npg;
 
 public static class NpgColumn
 {
@@ -97,6 +97,19 @@ public static class NpgColumn
     public const string VatNumber = "vat_number";
     public const string Username = "username";
 
+    public const string Initial = "initial";
+    public const string MaidenName = "maiden_name";
+    public const string Language = "language";
+    public const string IntakeStatus = "intake_status";
+    public const string SubmittedAt = "submitted_at";
+    public const string SubmittedBy = "submitted_by";
+    public const string UpdatedAt = "updated_at";
+    public const string RowVersion = "row_version";
+    public const string ElevateExecutorNominated = "elevate_executor_nominated";
+    public const string OtherExecutorNominated = "other_executor_nominated";
+    public const string OtherExecutorName = "other_executor_name";
+    public const string OtherExecutorRelationship = "other_executor_relationship";
+
     public sealed class Customer
     {
         public const string IsSmoker = "is_smoker";
@@ -105,6 +118,21 @@ public static class NpgColumn
         public const string Occupation = "occupation";
         public const string RegisteredDonor = "registered_donor";
         public const string WillDonate = "will_donate";
+    }
+
+    public sealed class NextOfKin
+    {
+        public const string Name = "name";
+        public const string CellNumber = "cell_number";
+        public const string EmailAddress = "email_address";
+        public const string Relationship = "relationship";
+    }
+
+    public sealed class CustomerWishes
+    {
+        public const string FuneralMethod = "funeral_method";
+        public const string LivingWill = "living_will";
+        public const string Memorial = "memorial";
     }
 
     public sealed class Flow

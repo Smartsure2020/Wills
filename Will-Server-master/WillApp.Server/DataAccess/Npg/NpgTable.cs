@@ -1,4 +1,4 @@
-﻿namespace WillApp.Server.DataAccess.Npg;
+namespace WillApp.Server.DataAccess.Npg;
 
 public static class NpgTable
 {
@@ -20,4 +20,6 @@ public static class NpgTable
     public const string Relation = "relation";
     public const string RelationType = "relation_type";
     public const string Wishes = "wishes";
+    public const string NextOfKin = "next_of_kin";
+    public const string CustomerWishes = "customer_wishes";
 }

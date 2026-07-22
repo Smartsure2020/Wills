@@ -8,4 +8,5 @@ public static class RouteProvider
     public const string Data = $"{_baseRoute}{nameof(Data)}";
     public const string Document = $"{_baseRoute}{nameof(Document)}";
     public const string Flow = $"{_baseRoute}{nameof(Flow)}";
+    public const string WillIntake = $"{_baseRoute}{nameof(WillIntake)}";
 }

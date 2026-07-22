@@ -45,4 +45,15 @@ public static class EndpointProvider
         public const string GetByCustomer = nameof(GetByCustomer);
         public const string UpdateStage = nameof(UpdateStage);
     }
+
+    public sealed class WillIntake
+    {
+        public const string CreateDraft = nameof(CreateDraft);
+        public const string Get = nameof(Get);
+        public const string List = nameof(List);
+        public const string UpdateDraft = nameof(UpdateDraft);
+        public const string ValidateForReview = nameof(ValidateForReview);
+        public const string Submit = nameof(Submit);
+        public const string Reopen = nameof(Reopen);
+    }
 }

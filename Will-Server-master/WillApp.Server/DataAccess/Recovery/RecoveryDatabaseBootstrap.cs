@@ -12,12 +12,45 @@ public static class RecoveryDatabaseBootstrap
         var context = (ApplicationDbContext)scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
         await context.Database.EnsureCreatedAsync();
+        await ApplyGate5B2AMigrationAsync(context);
         await SeedTechnicalRowsAsync(context, configuration);
 
         if (environment.IsEnvironment("Recovery") && RecoveryDemoLookupCatalog.IsEnabled(configuration))
         {
             await SeedDemoLookupRowsAsync(context);
         }
+    }
+
+    /// <summary>
+    /// Applies the Gate 5B2A will-intake schema additions (next_of_kin, customer_wishes tables and
+    /// new customer/relation columns) to databases that were created before this gate. The script is
+    /// additive and idempotent (IF NOT EXISTS / DROP NOT NULL), so it is safe to run against both a
+    /// fresh database created moments earlier by EnsureCreatedAsync and an existing production database.
+    /// </summary>
+    private static async Task ApplyGate5B2AMigrationAsync(ApplicationDbContext context)
+    {
+        var scriptPath = Path.Combine(AppContext.BaseDirectory, "DataAccess", "Schema", "Migration_Gate5B2A.sql");
+
+        if (!File.Exists(scriptPath))
+        {
+            // Fall back to the source-tree location for local/dev runs where the file may not have
+            // been copied to the output directory yet.
+            scriptPath = Path.Combine(Directory.GetCurrentDirectory(), "DataAccess", "Schema", "Migration_Gate5B2A.sql");
+        }
+
+        if (!File.Exists(scriptPath))
+        {
+            return;
+        }
+
+        var script = await File.ReadAllTextAsync(scriptPath);
+
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            return;
+        }
+
+        await context.Database.ExecuteSqlRawAsync(script);
     }
 
     private static async Task SeedTechnicalRowsAsync(ApplicationDbContext context, IConfiguration configuration)

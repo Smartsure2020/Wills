@@ -1,0 +1,714 @@
+@page "/intake/create"
+@page "/intake/{IntakeId:int}"
+
+<PageTitle>@(_isNew ? "New Will Intake" : "Edit Will Intake")</PageTitle>
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading" />
+
+<main class="intake-form-page">
+    <header class="intake-list-header">
+        <div>
+            <button type="button" class="secondary-action" @onclick="GoBackToList">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                Back to intakes
+            </button>
+            <p class="form-eyebrow">Will intake</p>
+            <h1>@(_isNew ? "New Will Intake" : "Edit Will Intake")</h1>
+            <p class="form-intro">Complete each section below. You can save your progress as a draft at any time.</p>
+        </div>
+        <button type="button" class="submit-action" @onclick="OnSaveDraftClicked" disabled="@IsSaving">
+            <i class="ri-save-line" aria-hidden="true"></i>
+            @(IsSaving ? "Saving..." : "Save Draft")
+        </button>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(DraftError))
+    {
+        <div class="submit-error-banner" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            <span>@DraftError</span>
+        </div>
+    }
+
+    @* ── Section progress indicator ── *@
+    <nav class="form-card" aria-label="Form sections">
+        <div class="section-progress">
+            @for (var i = 0; i < TotalSections; i++)
+            {
+                var idx = i;
+                <button type="button"
+                        class="section-step @(IsCurrentSection(idx) ? "section-step-active" : "")"
+                        @onclick="() => GoToSectionAsync(idx)">
+                    <span class="section-step-number">@(idx + 1)</span>
+                    <span class="section-step-label">@SectionTitles[idx]</span>
+                </button>
+            }
+        </div>
+    </nav>
+
+    @* ══════════════════════════════════════════
+       Section 1 – Personal Details
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(0))
+    {
+        <section class="form-card" aria-labelledby="personal-heading">
+            <div class="section-heading">
+                <h2 id="personal-heading">Personal Details</h2>
+                <p>Fields marked <span class="required-mark">*</span> are required for submission.</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="title">Title <span class="required-mark">*</span></label>
+                    <select id="title" class="form-control" @bind="Request.Title">
+                        <option value="">Select a title</option>
+                        <option value="Mr">Mr</option>
+                        <option value="Mrs">Mrs</option>
+                        <option value="Miss">Miss</option>
+                        <option value="Ms">Ms</option>
+                        <option value="Dr">Dr</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="initial">Initial <span class="required-mark">*</span></label>
+                    <input id="initial" class="form-control" type="text" maxlength="5" @bind="Request.Initial" />
+                </div>
+                <div class="form-field">
+                    <label for="first-name">First name <span class="required-mark">*</span></label>
+                    <input id="first-name" class="form-control" type="text" @bind="Request.FirstName" />
+                </div>
+                <div class="form-field">
+                    <label for="last-name">Surname <span class="required-mark">*</span></label>
+                    <input id="last-name" class="form-control" type="text" @bind="Request.LastName" />
+                </div>
+                <div class="form-field">
+                    <label for="maiden-name">Maiden name</label>
+                    <input id="maiden-name" class="form-control" type="text" @bind="Request.MaidenName" />
+                </div>
+                <div class="form-field">
+                    <label for="id-number">ID number <span class="required-mark">*</span></label>
+                    <input id="id-number" class="form-control" type="text" value="@Request.IDNumber"
+                           @oninput="OnIDNumberSet" @onblur="OnIDNumberComplete" autocomplete="off" />
+                </div>
+                <div class="form-field">
+                    <label for="date-of-birth">Date of birth <span class="required-mark">*</span></label>
+                    <input id="date-of-birth" class="form-control" type="date" @bind="Request.DateOfBirth" />
+                </div>
+                <div class="form-field">
+                    <label for="contact-number">Contact number <span class="required-mark">*</span></label>
+                    <input id="contact-number" class="form-control" type="tel" @bind="Request.ContactNumber" />
+                </div>
+                <div class="form-field">
+                    <label for="email">Email <span class="required-mark">*</span></label>
+                    <input id="email" class="form-control" type="email" @bind="Request.Email" />
+                </div>
+                <div class="form-field">
+                    <label for="country">Country <span class="required-mark">*</span></label>
+                    @if (Countries.IsLoading)
+                    {
+                        <p class="field-status" role="status">Loading country options...</p>
+                    }
+                    else if (Countries.LoadError is not null)
+                    {
+                        <div class="lookup-error" role="alert">
+                            <span>@Countries.ErrorMessage</span>
+                            <button type="button" class="retry-action" @onclick="RetryCountries">Retry</button>
+                        </div>
+                    }
+                    else if (!Countries.Items.Any())
+                    {
+                        <p class="field-status" role="status">@Countries.EmptyMessage</p>
+                    }
+                    else
+                    {
+                        <select id="country" class="form-control" value="@Request.CountryId" @onchange="OnCountrySelected">
+                            <option value="0">Select a country</option>
+                            @foreach (var item in Countries.Items)
+                            {
+                                <option value="@item.Id">@item.Description</option>
+                            }
+                        </select>
+                    }
+                </div>
+                <div class="form-field">
+                    <label for="language">Language <span class="required-mark">*</span></label>
+                    <select id="language" class="form-control" @bind="Request.Language">
+                        <option value="">Select a language</option>
+                        @foreach (var lang in Languages)
+                        {
+                            <option value="@lang">@lang</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 2 – Other Details
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(1))
+    {
+        <section class="form-card" aria-labelledby="other-heading">
+            <div class="section-heading">
+                <h2 id="other-heading">Other Details</h2>
+                <p>Additional information about the will holder.</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="marital-status">Marital status</label>
+                    @if (MaritalStatuses.IsLoading)
+                    {
+                        <p class="field-status" role="status">Loading marital statuses...</p>
+                    }
+                    else if (MaritalStatuses.LoadError is not null)
+                    {
+                        <div class="lookup-error" role="alert">
+                            <span>Could not load marital statuses.</span>
+                            <button type="button" class="retry-action" @onclick="RetryMaritalStatuses">Retry</button>
+                        </div>
+                    }
+                    else if (!MaritalStatuses.Items.Any())
+                    {
+                        <p class="field-status" role="status">@MaritalStatuses.EmptyMessage</p>
+                    }
+                    else
+                    {
+                        <select id="marital-status" class="form-control" value="@Request.MartialStatusId" @onchange="OnMaritalStatusSelected">
+                            <option value="0">Select a marital status</option>
+                            @foreach (var item in MaritalStatuses.Items)
+                            {
+                                <option value="@item.Id">@item.Description</option>
+                            }
+                        </select>
+                    }
+                </div>
+                <div class="form-field">
+                    <label for="smoker">Smoker</label>
+                    <select id="smoker" class="form-control" value="@(Request.IsSmoker ? "1" : "0")" @onchange="OnSmokerChanged">
+                        <option value="0">Non-smoker</option>
+                        <option value="1">Smoker</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="education">Highest education</label>
+                    <input id="education" class="form-control" type="text" @bind="Request.HighestEducation" />
+                </div>
+                <div class="form-field">
+                    <label for="occupation">Occupation</label>
+                    <input id="occupation" class="form-control" type="text" @bind="Request.Occupation" />
+                </div>
+                <div class="form-field">
+                    <label for="monthly-income">Monthly income</label>
+                    <input id="monthly-income" class="form-control" type="number" min="0" step="0.01" @bind="Request.MonthlyIncome" />
+                </div>
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 3 – Next of Kin
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(2))
+    {
+        <section class="form-card" aria-labelledby="nok-heading">
+            <div class="section-heading">
+                <h2 id="nok-heading">Next of Kin</h2>
+                <p>Required. The primary contact for the will holder. All fields marked <span class="required-mark">*</span> are required for submission.</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="nok-name">Full name <span class="required-mark">*</span></label>
+                    <input id="nok-name" class="form-control" type="text" @bind="Request.NextOfKin!.Name" />
+                </div>
+                <div class="form-field">
+                    <label for="nok-cell">Cell number <span class="required-mark">*</span></label>
+                    <input id="nok-cell" class="form-control" type="tel" @bind="Request.NextOfKin!.CellNumber" />
+                </div>
+                <div class="form-field">
+                    <label for="nok-email">Email address <span class="required-mark">*</span></label>
+                    <input id="nok-email" class="form-control" type="email" @bind="Request.NextOfKin!.EmailAddress" />
+                </div>
+                <div class="form-field">
+                    <label for="nok-relationship">Relationship <span class="required-mark">*</span></label>
+                    <input id="nok-relationship" class="form-control" type="text" @bind="Request.NextOfKin!.Relationship" placeholder="e.g. Sibling, Parent, Spouse" />
+                </div>
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 4 – Family (Spouse + Children)
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(3))
+    {
+        <section class="form-card" aria-labelledby="family-heading">
+            <div class="section-heading">
+                <h2 id="family-heading">Family</h2>
+                <p>Add spouse and/or children. Spouse is optional; children can be added as needed.</p>
+            </div>
+
+            @* ── Spouse ── *@
+            <div class="form-section">
+                <div class="family-member-header">
+                    <h3>Spouse</h3>
+                    @if (!HasSpouse)
+                    {
+                        <button type="button" class="secondary-action" @onclick="OnAddSpouse">
+                            <i class="ri-user-add-line" aria-hidden="true"></i>
+                            Add Spouse
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="remove-action" @onclick="OnRemoveSpouseAsync">
+                            <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                            Remove Spouse
+                        </button>
+                    }
+                </div>
+
+                @if (HasSpouse && Request.Spouse is not null)
+                {
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="spouse-title">Title <span class="required-mark">*</span></label>
+                            <select id="spouse-title" class="form-control" @bind="Request.Spouse.Title">
+                                <option value="">Select a title</option>
+                                <option value="Mr">Mr</option>
+                                <option value="Mrs">Mrs</option>
+                                <option value="Miss">Miss</option>
+                                <option value="Ms">Ms</option>
+                                <option value="Dr">Dr</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-initial">Initial <span class="required-mark">*</span></label>
+                            <input id="spouse-initial" class="form-control" type="text" maxlength="5" @bind="Request.Spouse.Initial" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-first-name">First name <span class="required-mark">*</span></label>
+                            <input id="spouse-first-name" class="form-control" type="text" @bind="Request.Spouse.FirstName" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-last-name">Surname <span class="required-mark">*</span></label>
+                            <input id="spouse-last-name" class="form-control" type="text" @bind="Request.Spouse.LastName" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-maiden-name">Maiden name</label>
+                            <input id="spouse-maiden-name" class="form-control" type="text" @bind="Request.Spouse.MaidenName" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-id">ID number <span class="required-mark">*</span></label>
+                            <input id="spouse-id" class="form-control" type="text" value="@Request.Spouse.IDNumber"
+                                   @oninput="OnSpouseIDNumberSet" @onblur="OnSpouseIDNumberComplete" autocomplete="off" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-dob">Date of birth <span class="required-mark">*</span></label>
+                            <input id="spouse-dob" class="form-control" type="date" @bind="Request.Spouse.DateOfBirth" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-contact">Contact number <span class="required-mark">*</span></label>
+                            <input id="spouse-contact" class="form-control" type="tel" @bind="Request.Spouse.ContactNumber" />
+                        </div>
+                        <div class="form-field">
+                            <label for="spouse-email">Email <span class="required-mark">*</span></label>
+                            <input id="spouse-email" class="form-control" type="email" @bind="Request.Spouse.Email" />
+                        </div>
+                    </div>
+                }
+                else if (!HasSpouse)
+                {
+                    <p class="empty-family-state">No spouse added.</p>
+                }
+            </div>
+
+            @* ── Children ── *@
+            <div class="form-section">
+                <div class="family-member-header">
+                    <h3>Children</h3>
+                    <button type="button" class="secondary-action" @onclick="AddChild">
+                        <i class="ri-user-add-line" aria-hidden="true"></i>
+                        Add Child
+                    </button>
+                </div>
+
+                @if (!Request.Children.Any())
+                {
+                    <p class="empty-family-state">No children added.</p>
+                }
+                else
+                {
+                    @for (var i = 0; i < Request.Children.Count; i++)
+                    {
+                        var child = Request.Children[i];
+                        var childIdx = i;
+                        <article class="family-member-card" aria-labelledby="child-@childIdx-heading">
+                            <div class="family-member-header">
+                                <h4 id="child-@childIdx-heading">Child @(childIdx + 1)</h4>
+                                <button type="button" class="remove-action" @onclick="() => RemoveChildAsync(child)">
+                                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                                    Remove
+                                </button>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-field">
+                                    <label for="child-@childIdx-title">Title <span class="required-mark">*</span></label>
+                                    <select id="child-@childIdx-title" class="form-control" @bind="child.Title">
+                                        <option value="">Select a title</option>
+                                        <option value="Mr">Mr</option>
+                                        <option value="Mrs">Mrs</option>
+                                        <option value="Miss">Miss</option>
+                                        <option value="Ms">Ms</option>
+                                        <option value="Dr">Dr</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="child-@childIdx-initial">Initial <span class="required-mark">*</span></label>
+                                    <input id="child-@childIdx-initial" class="form-control" type="text" maxlength="5" @bind="child.Initial" />
+                                </div>
+                                <div class="form-field">
+                                    <label for="child-@childIdx-first-name">First name <span class="required-mark">*</span></label>
+                                    <input id="child-@childIdx-first-name" class="form-control" type="text" @bind="child.FirstName" />
+                                </div>
+                                <div class="form-field">
+                                    <label for="child-@childIdx-last-name">Surname <span class="required-mark">*</span></label>
+                                    <input id="child-@childIdx-last-name" class="form-control" type="text" @bind="child.LastName" />
+                                </div>
+                                <div class="form-field">
+                                    <label for="child-@childIdx-maiden">Maiden name</label>
+                                    <input id="child-@childIdx-maiden" class="form-control" type="text" @bind="child.MaidenName" />
+                                </div>
+                                <div class="form-field">
+                                    <label for="child-@childIdx-dob">Date of birth <span class="required-mark">*</span></label>
+                                    <input id="child-@childIdx-dob" class="form-control" type="date" @bind="child.DateOfBirth" />
+                                </div>
+                            </div>
+                        </article>
+                    }
+                }
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 5 – Wishes
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(4))
+    {
+        <section class="form-card" aria-labelledby="wishes-heading">
+            <div class="section-heading">
+                <h2 id="wishes-heading">Wishes</h2>
+                <p>Burial or Cremation is required. Living Will and Memorial are independent options.</p>
+            </div>
+
+            <div class="form-section">
+                <h3>Funeral Method <span class="required-mark">*</span></h3>
+                <div class="radio-group">
+                    <label class="radio-option @(IsBurial ? "radio-option-selected" : "")">
+                        <input type="radio" name="funeral-method" value="Burial"
+                               checked="@IsBurial"
+                               @onchange="OnBurialSelected" />
+                        <span>Burial</span>
+                    </label>
+                    <label class="radio-option @(IsCremation ? "radio-option-selected" : "")">
+                        <input type="radio" name="funeral-method" value="Cremation"
+                               checked="@IsCremation"
+                               @onchange="OnCremationSelected" />
+                        <span>Cremation</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Additional Wishes</h3>
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label class="checkbox-label">
+                            <input type="checkbox" @bind="Request.Wishes!.LivingWill" />
+                            <span>Living Will</span>
+                        </label>
+                        <p class="field-status field-status-note">A living will specifies healthcare preferences if the person cannot communicate.</p>
+                    </div>
+                    <div class="form-field">
+                        <label class="checkbox-label">
+                            <input type="checkbox" @bind="Request.Wishes!.Memorial" />
+                            <span>Memorial Service</span>
+                        </label>
+                        <p class="field-status field-status-note">Indicates whether the person wishes to have a memorial service.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 6 – Organ Donation
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(5))
+    {
+        <section class="form-card" aria-labelledby="organ-heading">
+            <div class="section-heading">
+                <h2 id="organ-heading">Organ Donation</h2>
+                <p>Both questions must be answered for submission.</p>
+            </div>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Are you a registered organ donor? <span class="required-mark">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option @(Request.RegisteredDonor == true ? "radio-option-selected" : "")">
+                            <input type="radio" name="registered-donor" checked="@(Request.RegisteredDonor == true)" @onchange="() => SetRegisteredDonor(true)" />
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option @(Request.RegisteredDonor == false ? "radio-option-selected" : "")">
+                            <input type="radio" name="registered-donor" checked="@(Request.RegisteredDonor == false)" @onchange="() => SetRegisteredDonor(false)" />
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label>Would you be willing to donate organs? <span class="required-mark">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option @(Request.WillDonate == true ? "radio-option-selected" : "")">
+                            <input type="radio" name="will-donate" checked="@(Request.WillDonate == true)" @onchange="() => SetWillDonate(true)" />
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option @(Request.WillDonate == false ? "radio-option-selected" : "")">
+                            <input type="radio" name="will-donate" checked="@(Request.WillDonate == false)" @onchange="() => SetWillDonate(false)" />
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 7 – Executor Nomination
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(6))
+    {
+        <section class="form-card" aria-labelledby="executor-heading">
+            <div class="section-heading">
+                <h2 id="executor-heading">Executor Nomination</h2>
+                <p>At least one executor nomination is required for submission.</p>
+            </div>
+
+            <div class="form-section">
+                <div class="form-field">
+                    <label>Nominate Elevate as executor? <span class="required-mark">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option @(Request.ElevateExecutorNominated == true ? "radio-option-selected" : "")">
+                            <input type="radio" name="elevate-executor" checked="@(Request.ElevateExecutorNominated == true)" @onchange="() => SetElevateExecutor(true)" />
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option @(Request.ElevateExecutorNominated == false ? "radio-option-selected" : "")">
+                            <input type="radio" name="elevate-executor" checked="@(Request.ElevateExecutorNominated == false)" @onchange="() => SetElevateExecutor(false)" />
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label>Nominate another executor? <span class="required-mark">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-option @(Request.OtherExecutorNominated == true ? "radio-option-selected" : "")">
+                            <input type="radio" name="other-executor" checked="@(Request.OtherExecutorNominated == true)" @onchange="() => SetOtherExecutor(true)" />
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-option @(Request.OtherExecutorNominated == false ? "radio-option-selected" : "")">
+                            <input type="radio" name="other-executor" checked="@(Request.OtherExecutorNominated == false)" @onchange="() => SetOtherExecutor(false)" />
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                @if (Request.OtherExecutorNominated == true)
+                {
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="other-executor-name">Executor name <span class="required-mark">*</span></label>
+                            <input id="other-executor-name" class="form-control" type="text" @bind="Request.OtherExecutorName" />
+                        </div>
+                        <div class="form-field">
+                            <label for="other-executor-relationship">Relationship <span class="required-mark">*</span></label>
+                            <input id="other-executor-relationship" class="form-control" type="text" @bind="Request.OtherExecutorRelationship" />
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @* ══════════════════════════════════════════
+       Section 8 – Review & Submit
+       ══════════════════════════════════════════ *@
+    @if (IsCurrentSection(7))
+    {
+        <section class="form-card" aria-labelledby="review-heading">
+            <div class="section-heading">
+                <h2 id="review-heading">Review & Submit</h2>
+                <p>Please review the captured details below before submission.</p>
+            </div>
+
+            @if (ReviewValidationChecked && ReviewValidation is not null)
+            {
+                @if (ReviewValidation.IsValid)
+                {
+                    <div class="validation-pass" role="status">
+                        <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                        <span>All validations passed. This intake is ready for submission.</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="validation-fail" role="alert">
+                        <i class="ri-error-warning-line" aria-hidden="true"></i>
+                        <div>
+                            <strong>Please resolve the following before submitting:</strong>
+                            <ul>
+                                @foreach (var error in ReviewValidation.Errors)
+                                {
+                                    <li>@error</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+            }
+
+            @* ── Review summary ── *@
+            <div class="review-summary">
+                <div class="review-group">
+                    <h3>Personal Details</h3>
+                    <dl class="review-dl">
+                        <dt>Name</dt><dd>@Request.Title @Request.Initial @Request.FirstName @Request.LastName</dd>
+                        <dt>Maiden name</dt><dd>@(string.IsNullOrWhiteSpace(Request.MaidenName) ? "—" : Request.MaidenName)</dd>
+                        <dt>ID number</dt><dd>@MaskIdNumber(Request.IDNumber)</dd>
+                        <dt>Date of birth</dt><dd>@(Request.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                        <dt>Contact</dt><dd>@(string.IsNullOrWhiteSpace(Request.ContactNumber) ? "—" : Request.ContactNumber)</dd>
+                        <dt>Email</dt><dd>@(string.IsNullOrWhiteSpace(Request.Email) ? "—" : Request.Email)</dd>
+                        <dt>Language</dt><dd>@(string.IsNullOrWhiteSpace(Request.Language) ? "—" : Request.Language)</dd>
+                    </dl>
+                </div>
+
+                <div class="review-group">
+                    <h3>Next of Kin</h3>
+                    @if (Request.NextOfKin is not null && !string.IsNullOrWhiteSpace(Request.NextOfKin.Name))
+                    {
+                        <dl class="review-dl">
+                            <dt>Name</dt><dd>@Request.NextOfKin.Name</dd>
+                            <dt>Cell</dt><dd>@Request.NextOfKin.CellNumber</dd>
+                            <dt>Email</dt><dd>@Request.NextOfKin.EmailAddress</dd>
+                            <dt>Relationship</dt><dd>@Request.NextOfKin.Relationship</dd>
+                        </dl>
+                    }
+                    else
+                    {
+                        <p class="empty-family-state">Not provided.</p>
+                    }
+                </div>
+
+                <div class="review-group">
+                    <h3>Spouse</h3>
+                    @if (HasSpouse && Request.Spouse is not null)
+                    {
+                        <dl class="review-dl">
+                            <dt>Name</dt><dd>@Request.Spouse.Title @Request.Spouse.Initial @Request.Spouse.FirstName @Request.Spouse.LastName</dd>
+                            <dt>ID number</dt><dd>@MaskIdNumber(Request.Spouse.IDNumber)</dd>
+                            <dt>Date of birth</dt><dd>@(Request.Spouse.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                        </dl>
+                    }
+                    else
+                    {
+                        <p class="empty-family-state">No spouse added.</p>
+                    }
+                </div>
+
+                <div class="review-group">
+                    <h3>Children (@Request.Children.Count)</h3>
+                    @if (Request.Children.Any())
+                    {
+                        @foreach (var child in Request.Children)
+                        {
+                            <dl class="review-dl">
+                                <dt>Name</dt><dd>@child.Title @child.Initial @child.FirstName @child.LastName</dd>
+                                <dt>Date of birth</dt><dd>@(child.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                            </dl>
+                        }
+                    }
+                    else
+                    {
+                        <p class="empty-family-state">No children added.</p>
+                    }
+                </div>
+
+                <div class="review-group">
+                    <h3>Wishes</h3>
+                    <dl class="review-dl">
+                        <dt>Funeral method</dt><dd>@(Request.Wishes?.FuneralMethod ?? "—")</dd>
+                        <dt>Living will</dt><dd>@(Request.Wishes?.LivingWill == true ? "Yes" : "No")</dd>
+                        <dt>Memorial</dt><dd>@(Request.Wishes?.Memorial == true ? "Yes" : "No")</dd>
+                    </dl>
+                </div>
+
+                <div class="review-group">
+                    <h3>Organ Donation</h3>
+                    <dl class="review-dl">
+                        <dt>Registered donor</dt><dd>@(Request.RegisteredDonor == true ? "Yes" : Request.RegisteredDonor == false ? "No" : "—")</dd>
+                        <dt>Willing to donate</dt><dd>@(Request.WillDonate == true ? "Yes" : Request.WillDonate == false ? "No" : "—")</dd>
+                    </dl>
+                </div>
+
+                <div class="review-group">
+                    <h3>Executor Nomination</h3>
+                    <dl class="review-dl">
+                        <dt>Elevate as executor</dt><dd>@(Request.ElevateExecutorNominated == true ? "Yes" : Request.ElevateExecutorNominated == false ? "No" : "—")</dd>
+                        <dt>Other executor</dt><dd>@(Request.OtherExecutorNominated == true ? "Yes" : Request.OtherExecutorNominated == false ? "No" : "—")</dd>
+                        @if (Request.OtherExecutorNominated == true)
+                        {
+                            <dt>Executor name</dt><dd>@(Request.OtherExecutorName ?? "—")</dd>
+                            <dt>Relationship</dt><dd>@(Request.OtherExecutorRelationship ?? "—")</dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(SubmitError))
+        {
+            <div class="submit-error-banner" role="alert">
+                <i class="ri-error-warning-line" aria-hidden="true"></i>
+                <span>@SubmitError</span>
+            </div>
+        }
+    }
+
+    @* ── Section navigation buttons ── *@
+    <div class="form-actions">
+        @if (_currentSection > 0)
+        {
+            <button type="button" class="cancel-action" @onclick="PreviousSection">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                Previous
+            </button>
+        }
+        else
+        {
+            <button type="button" class="cancel-action" @onclick="GoBackToList">Cancel</button>
+        }
+
+        @if (_currentSection < TotalSections - 1)
+        {
+            <button type="button" class="submit-action" @onclick="NextSectionAsync">
+                Next
+                <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </button>
+        }
+        else
+        {
+            <button type="button" class="submit-action" @onclick="OnSubmitClicked" disabled="@(IsSubmitting || (ReviewValidationChecked && ReviewValidation is { IsValid: false }))">
+                <i class="ri-send-plane-fill" aria-hidden="true"></i>
+                @(IsSubmitting ? "Submitting..." : "Submit Will Intake")
+            </button>
+        }
+    </div>
+</main>

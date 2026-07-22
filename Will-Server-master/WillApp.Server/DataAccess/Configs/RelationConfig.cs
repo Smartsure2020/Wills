@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WillApp.Server.DataAccess.Entities;
 using WillApp.Server.DataAccess.Npg;
@@ -22,11 +22,23 @@ internal sealed class RelationConfig : IEntityTypeConfiguration<Relation>
         builder.Property(c => c.Title)
             .HasColumnName(NpgColumn.Title);
 
+        builder.Property(c => c.Initial)
+            .HasColumnName(NpgColumn.Initial);
+
         builder.Property(c => c.FirstName)
             .HasColumnName(NpgColumn.FirstName);
 
         builder.Property(c => c.LastName)
             .HasColumnName(NpgColumn.LastName);
+
+        builder.Property(c => c.MaidenName)
+            .HasColumnName(NpgColumn.MaidenName);
+
+        builder.Property(c => c.DateOfBirth)
+            .HasColumnName(NpgColumn.DateOfBirth);
+
+        builder.Property(c => c.IDNumber)
+            .HasColumnName(NpgColumn.IDNumber);
 
         builder.Property(c => c.ContactNumber)
             .HasColumnName(NpgColumn.ContactNumber);

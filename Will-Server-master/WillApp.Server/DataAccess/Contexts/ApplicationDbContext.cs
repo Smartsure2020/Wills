@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using WillApp.Server.DataAccess.Entities;
 using WillApp.Server.Shared.Providers;
@@ -31,6 +31,8 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<CalculationItemType> CalculationItemType { get; set; }
     public DbSet<Country> Country { get; set; }
     public DbSet<Customer> Customer { get; set; }
+    public DbSet<Entities.NextOfKin> NextOfKin { get; set; }
+    public DbSet<Entities.CustomerWishes> CustomerWishes { get; set; }
     public DbSet<CustomerRelation> CustomerRelation { get; set; }
     public DbSet<Document> Document { get; set; }
     public DbSet<DocumentTemplate> DocumentTemplate { get; set; }

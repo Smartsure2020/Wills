@@ -21,4 +21,8 @@ public sealed class NavigatorService : INavigatorService
     public void GoToExecutorFlow() => _navManager.NavigateTo("/flows/executor");
     public void GoToExecutorFlowItem(int flowId) => _navManager.NavigateTo($"/flows/executor/{flowId}");
     public void GoToTemplate() => _navManager.NavigateTo("/templates");
+    public void GoToWillIntakeCreate() => _navManager.NavigateTo("/intake/create");
+    public void GoToWillIntake(int id) => _navManager.NavigateTo($"/intake/{id}");
+    public void GoToWillIntakeList() => _navManager.NavigateTo("/intake/list");
+    public void GoToWillIntakeDetail(int id) => _navManager.NavigateTo($"/intake/detail/{id}");
 }

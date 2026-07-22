@@ -1,0 +1,176 @@
+@page "/intake/detail/{IntakeId:int}"
+@using WillApp.Client.Core.Models
+
+<PageTitle>Will Intake Detail</PageTitle>
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading" />
+
+<main class="intake-detail-page">
+    <header class="intake-detail-header">
+        <div>
+            <button type="button" class="secondary-action" @onclick="GoBackToList">
+                <i class="ri-arrow-left-line" aria-hidden="true"></i>
+                Back to intakes
+            </button>
+            <p class="form-eyebrow">Will intake</p>
+            <h1>Intake Detail</h1>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(LoadError))
+    {
+        <div class="submit-error-banner" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            <span>@LoadError</span>
+        </div>
+    }
+    else if (Intake is not null)
+    {
+        <div class="detail-meta">
+            <span><strong>Status:</strong> <span class="@StatusBadgeClass(Intake.IntakeStatus)">@StatusLabel(Intake.IntakeStatus)</span></span>
+            <span><strong>Created:</strong> @Intake.DateCreated.ToString("dd MMM yyyy")</span>
+            @if (Intake.SubmittedAt.HasValue)
+            {
+                <span><strong>Submitted:</strong> @Intake.SubmittedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+            }
+            @if (Intake.UpdatedAt.HasValue)
+            {
+                <span><strong>Last updated:</strong> @Intake.UpdatedAt.Value.ToString("dd MMM yyyy HH:mm")</span>
+            }
+        </div>
+
+        <section class="form-card">
+            <div class="detail-section">
+                <h3>Personal Details</h3>
+                <dl class="detail-grid">
+                    <dt>Name</dt><dd>@Intake.Title @Intake.Initial @Intake.FirstName @Intake.LastName</dd>
+                    <dt>Maiden name</dt><dd>@(string.IsNullOrWhiteSpace(Intake.MaidenName) ? "—" : Intake.MaidenName)</dd>
+                    <dt>ID number</dt><dd>@MaskIdNumber(Intake.IDNumber)</dd>
+                    <dt>Date of birth</dt><dd>@(Intake.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                    <dt>Contact</dt><dd>@(string.IsNullOrWhiteSpace(Intake.ContactNumber) ? "—" : Intake.ContactNumber)</dd>
+                    <dt>Email</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Email) ? "—" : Intake.Email)</dd>
+                    <dt>Country</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Country) ? "—" : Intake.Country)</dd>
+                    <dt>Language</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Language) ? "—" : Intake.Language)</dd>
+                </dl>
+            </div>
+
+            <div class="detail-section">
+                <h3>Other Details</h3>
+                <dl class="detail-grid">
+                    <dt>Marital status</dt><dd>@(string.IsNullOrWhiteSpace(Intake.MaritalStatus) ? "—" : Intake.MaritalStatus)</dd>
+                    <dt>Smoker</dt><dd>@(Intake.IsSmoker ? "Yes" : "No")</dd>
+                    <dt>Highest education</dt><dd>@(string.IsNullOrWhiteSpace(Intake.HighestEducation) ? "—" : Intake.HighestEducation)</dd>
+                    <dt>Occupation</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Occupation) ? "—" : Intake.Occupation)</dd>
+                    <dt>Monthly income</dt><dd>@(Intake.MonthlyIncome > 0 ? Intake.MonthlyIncome.ToString("N2") : "—")</dd>
+                </dl>
+            </div>
+
+            <div class="detail-section">
+                <h3>Next of Kin</h3>
+                @if (Intake.NextOfKin is not null)
+                {
+                    <dl class="detail-grid">
+                        <dt>Name</dt><dd>@Intake.NextOfKin.Name</dd>
+                        <dt>Cell</dt><dd>@Intake.NextOfKin.CellNumber</dd>
+                        <dt>Email</dt><dd>@Intake.NextOfKin.EmailAddress</dd>
+                        <dt>Relationship</dt><dd>@Intake.NextOfKin.Relationship</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="empty-family-state">Not provided.</p>
+                }
+            </div>
+
+            <div class="detail-section">
+                <h3>Spouse</h3>
+                @if (Intake.Spouse is not null)
+                {
+                    <dl class="detail-grid">
+                        <dt>Name</dt><dd>@Intake.Spouse.Title @Intake.Spouse.Initial @Intake.Spouse.FirstName @Intake.Spouse.LastName</dd>
+                        <dt>Maiden name</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Spouse.MaidenName) ? "—" : Intake.Spouse.MaidenName)</dd>
+                        <dt>ID number</dt><dd>@MaskIdNumber(Intake.Spouse.IDNumber)</dd>
+                        <dt>Date of birth</dt><dd>@(Intake.Spouse.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                        <dt>Contact</dt><dd>@Intake.Spouse.ContactNumber</dd>
+                        <dt>Email</dt><dd>@Intake.Spouse.Email</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="empty-family-state">No spouse recorded.</p>
+                }
+            </div>
+
+            <div class="detail-section">
+                <h3>Children (@Intake.Children.Count)</h3>
+                @if (Intake.Children.Any())
+                {
+                    @foreach (var child in Intake.Children)
+                    {
+                        <dl class="detail-grid" style="margin-bottom: 0.5rem;">
+                            <dt>Name</dt><dd>@child.Title @child.Initial @child.FirstName @child.LastName</dd>
+                            <dt>Date of birth</dt><dd>@(child.DateOfBirth?.ToString("dd MMM yyyy") ?? "—")</dd>
+                        </dl>
+                    }
+                }
+                else
+                {
+                    <p class="empty-family-state">No children recorded.</p>
+                }
+            </div>
+
+            <div class="detail-section">
+                <h3>Wishes</h3>
+                @if (Intake.Wishes is not null)
+                {
+                    <dl class="detail-grid">
+                        <dt>Funeral method</dt><dd>@(Intake.Wishes.FuneralMethod ?? "—")</dd>
+                        <dt>Living will</dt><dd>@(Intake.Wishes.LivingWill ? "Yes" : "No")</dd>
+                        <dt>Memorial</dt><dd>@(Intake.Wishes.Memorial ? "Yes" : "No")</dd>
+                    </dl>
+                }
+                else
+                {
+                    <p class="empty-family-state">No wishes recorded.</p>
+                }
+            </div>
+
+            <div class="detail-section">
+                <h3>Organ Donation</h3>
+                <dl class="detail-grid">
+                    <dt>Registered donor</dt><dd>@(Intake.RegisteredDonor ? "Yes" : "No")</dd>
+                    <dt>Willing to donate</dt><dd>@(Intake.WillDonate ? "Yes" : "No")</dd>
+                </dl>
+            </div>
+
+            <div class="detail-section">
+                <h3>Executor Nomination</h3>
+                <dl class="detail-grid">
+                    <dt>Elevate as executor</dt><dd>@(Intake.ElevateExecutorNominated == true ? "Yes" : Intake.ElevateExecutorNominated == false ? "No" : "—")</dd>
+                    <dt>Other executor</dt><dd>@(Intake.OtherExecutorNominated == true ? "Yes" : Intake.OtherExecutorNominated == false ? "No" : "—")</dd>
+                    @if (Intake.OtherExecutorNominated == true)
+                    {
+                        <dt>Executor name</dt><dd>@(Intake.OtherExecutorName ?? "—")</dd>
+                        <dt>Relationship</dt><dd>@(Intake.OtherExecutorRelationship ?? "—")</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+
+        <div class="detail-actions">
+            @if (Intake.IntakeStatus == IntakeStatus.Submitted)
+            {
+                <button type="button" class="secondary-action" @onclick="OnReopenClicked" disabled="@IsReopening">
+                    <i class="ri-edit-line" aria-hidden="true"></i>
+                    @(IsReopening ? "Reopening..." : "Reopen as Draft")
+                </button>
+            }
+            else
+            {
+                <button type="button" class="submit-action" @onclick="() => _navigator.GoToWillIntake(IntakeId)">
+                    <i class="ri-edit-line" aria-hidden="true"></i>
+                    Edit Intake
+                </button>
+            }
+        </div>
+    }
+</main>

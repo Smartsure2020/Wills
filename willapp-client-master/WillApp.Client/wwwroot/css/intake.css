@@ -1,0 +1,801 @@
+/* Shared styling for the Will Intake pages (list, form wizard, detail view).
+   Follows the same visual language as CustomerAddPage.razor.css. */
+
+.intake-list-page,
+.intake-form-page,
+.intake-detail-page {
+    width: min(100%, 1100px);
+    margin: 0 auto;
+    padding: 1rem 0 2rem;
+    color: #172033;
+}
+
+.intake-list-header,
+.intake-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-eyebrow {
+    margin: 0.25rem 0 0.25rem;
+    color: #0f766e;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.intake-list-page h1,
+.intake-form-page h1,
+.intake-detail-page h1,
+.intake-form-page h2,
+.intake-form-page h3,
+.intake-detail-page h2,
+.intake-detail-page h3,
+.intake-list-page p,
+.intake-form-page p,
+.intake-detail-page p {
+    margin-top: 0;
+}
+
+.intake-list-page h1,
+.intake-form-page h1,
+.intake-detail-page h1 {
+    margin-bottom: 0.4rem;
+    font-size: 1.8rem;
+}
+
+.form-intro {
+    max-width: 58rem;
+    margin-bottom: 0;
+    color: #475569;
+}
+
+.form-card {
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+}
+
+.section-heading h2 {
+    margin-bottom: 0;
+    font-size: 1.2rem;
+}
+
+.section-heading p {
+    margin-bottom: 0;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.form-section + .form-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.form-section h3 {
+    margin-bottom: 0.9rem;
+    font-size: 1rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+.form-field-wide {
+    max-width: 34rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: #1e293b;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.required-mark {
+    color: #b91c1c;
+}
+
+.form-control {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 2.55rem;
+    border: 1px solid #64748b;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #172033;
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+    line-height: 1.3;
+}
+
+.form-control option {
+    background: #ffffff;
+    color: #172033;
+}
+
+.form-control:disabled {
+    background: #f1f5f9;
+    color: #475569;
+    opacity: 1;
+}
+
+.form-control:focus,
+.secondary-action:focus-visible,
+.submit-action:focus-visible,
+.cancel-action:focus-visible,
+.remove-action:focus-visible,
+.retry-action:focus-visible,
+.step-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+.field-status {
+    margin: 0.35rem 0 0;
+    color: #475569;
+    font-size: 0.82rem;
+}
+
+.field-status-note {
+    color: #0f766e;
+}
+
+.field-status-error,
+.validation-message {
+    color: #b91c1c;
+}
+
+.lookup-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.55rem;
+    border: 1px solid #fecaca;
+    border-radius: 5px;
+    background: #fff7f7;
+    color: #991b1b;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.82rem;
+}
+
+.retry-action,
+.secondary-action,
+.remove-action,
+.cancel-action,
+.submit-action,
+.draft-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.45rem;
+    border-radius: 5px;
+    padding: 0.5rem 0.85rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.retry-action {
+    border: 1px solid #991b1b;
+    background: #ffffff;
+    color: #991b1b;
+}
+
+.secondary-action {
+    border: 1px solid #475569;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+.secondary-action:hover,
+.retry-action:hover {
+    background: #f1f5f9;
+}
+
+.draft-action {
+    border: 1px solid #0f766e;
+    background: #ffffff;
+    color: #0f766e;
+}
+
+.draft-action:hover {
+    background: #f0fdfa;
+}
+
+.draft-action:disabled,
+.submit-action:disabled {
+    cursor: wait;
+    background: #6b7280;
+    border-color: #6b7280;
+    color: #ffffff;
+}
+
+.family-member-card {
+    margin-bottom: 1rem;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    background: #f8fafc;
+    padding: 1rem;
+}
+
+.family-member-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.family-member-header h3 {
+    margin-bottom: 0;
+    font-size: 1rem;
+}
+
+.remove-action {
+    border: 1px solid #b91c1c;
+    background: #ffffff;
+    color: #991b1b;
+}
+
+.remove-action:hover {
+    background: #fef2f2;
+}
+
+.empty-family-state {
+    margin-bottom: 1rem;
+    color: #64748b;
+}
+
+.add-family-action {
+    margin-top: 0.25rem;
+}
+
+.submit-error-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.submit-error-banner i {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.25rem 0 1rem;
+}
+
+.cancel-action {
+    border: 1px solid #64748b;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+.submit-action {
+    border: 1px solid #047857;
+    background: #047857;
+    color: #ffffff;
+}
+
+/* ---- List page ---- */
+
+.intake-table-card {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.intake-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.intake-table th,
+.intake-table td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.intake-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.intake-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ---- Status badges ---- */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.status-badge-draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge-review {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-badge-submitted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* ---- Section stepper ---- */
+
+.step-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.step-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #475569;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.step-button .step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #ffffff;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.step-button.active {
+    border-color: #047857;
+    background: #047857;
+    color: #ffffff;
+}
+
+.step-button.active .step-number {
+    background: #ffffff;
+    color: #047857;
+}
+
+.step-button.complete .step-number {
+    background: #0f766e;
+    color: #ffffff;
+}
+
+.step-button.has-error .step-number {
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+/* ---- Radio groups ---- */
+
+.radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.radio-option {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 0.5rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.radio-option input[type="radio"] {
+    accent-color: #047857;
+    width: 1rem;
+    height: 1rem;
+}
+
+.radio-option.checked {
+    border-color: #047857;
+    background: #ecfdf5;
+}
+
+.checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.checkbox-option input[type="checkbox"] {
+    accent-color: #047857;
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* ---- Review summary ---- */
+
+.review-card {
+    margin-bottom: 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 1rem 1.25rem;
+}
+
+.review-card h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    color: #0f766e;
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+}
+
+.review-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.88rem;
+}
+
+.review-row dt {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.review-row dd {
+    margin: 0;
+    color: #172033;
+    text-align: right;
+}
+
+.review-errors {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.review-errors ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+}
+
+/* ---- Detail metadata ---- */
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+/* ---- Section progress (wizard nav) ---- */
+
+.section-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.section-step {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-width: 8rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #475569;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.section-step:hover {
+    background: #f1f5f9;
+}
+
+.section-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #ffffff;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+.section-step-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.section-step-active {
+    border-color: #047857;
+    background: #047857;
+    color: #ffffff;
+}
+
+.section-step-active .section-step-number {
+    background: #ffffff;
+    color: #047857;
+}
+
+.section-step:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+/* ---- Checkbox label ---- */
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    accent-color: #047857;
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* ---- Radio selected state ---- */
+
+.radio-option-selected {
+    border-color: #047857;
+    background: #ecfdf5;
+}
+
+/* ---- Validation result banners ---- */
+
+.validation-pass {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.validation-pass i {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.validation-fail {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 0.9rem;
+}
+
+.validation-fail i {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.validation-fail ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.2rem;
+}
+
+/* ---- Review summary ---- */
+
+.review-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.review-group {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 1rem 1.25rem;
+}
+
+.review-group h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+    color: #0f766e;
+}
+
+.review-dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 1rem;
+    font-size: 0.88rem;
+}
+
+.review-dl dt {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.review-dl dd {
+    margin: 0;
+    color: #172033;
+}
+
+/* ---- Detail page ---- */
+
+.detail-section {
+    margin-bottom: 0.75rem;
+}
+
+.detail-section h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    color: #0f766e;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 0.5rem;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 1.5rem;
+    font-size: 0.9rem;
+}
+
+.detail-grid dt {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.detail-grid dd {
+    margin: 0;
+    color: #172033;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+@media (max-width: 700px) {
+    .intake-list-page,
+    .intake-form-page,
+    .intake-detail-page {
+        padding: 0.5rem 0 1.5rem;
+    }
+
+    .form-card {
+        padding: 1rem;
+    }
+
+    .form-grid,
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading,
+    .family-member-header,
+    .form-actions,
+    .intake-list-header,
+    .intake-detail-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .form-actions > button {
+        width: 100%;
+    }
+
+    .step-nav,
+    .section-progress {
+        flex-direction: column;
+    }
+
+    .review-summary,
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}

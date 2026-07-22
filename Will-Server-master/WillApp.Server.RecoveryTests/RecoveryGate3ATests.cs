@@ -42,10 +42,12 @@ public sealed class RecoveryGate3ATests
             "marital_status",
             "relation",
             "relation_type",
-            "wishes"
+            "wishes",
+            "next_of_kin",
+            "customer_wishes"
         };
 
-        Assert.Equal(21, tables.Count);
+        Assert.Equal(23, tables.Count);
         Assert.All(expected, table => Assert.Contains(table, tables));
     }
 

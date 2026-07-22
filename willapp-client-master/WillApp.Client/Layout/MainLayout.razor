@@ -35,6 +35,7 @@
                         <span class="cursor-pointer" @onclick="() => Navigation.GoToTemplate()">Templates</span>
                         <span class="cursor-pointer" @onclick="() => Navigation.GoToFlows()">Flows</span>
                         <span class="cursor-pointer" @onclick="() => Navigation.GoToExecutorFlow()">Executor</span>
+                        <span class="cursor-pointer" @onclick="() => Navigation.GoToWillIntakeList()">Will Intake</span>
                     </div>
                 }
 
@@ -53,6 +54,7 @@
                         <a @onclick="async () => { Navigation.GoToCalculator(); await ToggleMenu(); }">Calculator</a>
                         <a @onclick="async () => { Navigation.GoToFlows(); await ToggleMenu(); }">Flows</a>
                         <a @onclick="async () => { Navigation.GoToExecutorFlow(); await ToggleMenu(); }">Executor</a>
+                        <a @onclick="async () => { Navigation.GoToWillIntakeList(); await ToggleMenu(); }">Will Intake</a>
                     </div>
                 </div>
 

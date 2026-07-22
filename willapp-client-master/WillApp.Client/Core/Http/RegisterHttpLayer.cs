@@ -58,6 +58,13 @@ public static class RegisterHttpLayer
         .ConfigureHttpClient(c => c.BaseAddress = new Uri(baseAddress))
         .AddHttpMessageHandler<OIDCTokenHandler>();
 
+        services.AddRefitClient<IWillIntakeRestService>(new RefitSettings()
+        {
+            ContentSerializer = new NewtonsoftJsonContentSerializer()
+        })
+        .ConfigureHttpClient(c => c.BaseAddress = new Uri(baseAddress))
+        .AddHttpMessageHandler<OIDCTokenHandler>();
+
         return services;
     }
 

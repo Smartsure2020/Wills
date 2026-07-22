@@ -12,4 +12,8 @@ public interface INavigatorService
     void GoToExecutorFlow();
     void GoToExecutorFlowItem(int flowId);
     void GoToTemplate();
+    void GoToWillIntakeCreate();
+    void GoToWillIntake(int id);
+    void GoToWillIntakeList();
+    void GoToWillIntakeDetail(int id);
 }
