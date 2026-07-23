@@ -1,5 +1,24 @@
 # 11 — Browser Acceptance
 
+## Update 2026-07-23
+
+This script was **not** executed interactively through a browser this pass. Instead, the
+equivalent facts for the Estate Matter section (exact-28-item count, "To Do" status text) were
+confirmed directly against the live API — see `13_COMMANDS_RUN.md` Section C and
+`10_TEST_AND_BUILD_RESULTS.md`. One relevant deviation was found: item 5's seeded `note` reads
+"In deceased's name" on the live stack, not the corrected "In the deceased's name" — a stale-seed
+-data artifact from before the wording fix, not a code defect (see `14_REMAINING_LIMITATIONS.md`).
+A browser session against this same stack would show the same stale text until the operator
+resets the `postgres-app` volume or ships a new template version.
+
+The cross-user negative checks (item 10 under Will Intake, item 10 under Estate Matter) were
+run at the API level instead of via an incognito browser session, using a disposable
+Keycloak user created via the master-realm admin API and deleted afterward — both returned 403.
+
+The remaining steps below (multi-tab concurrency conflict, assign-owner authorization, close/
+reopen, transition history, organ-donor/executor conditional UI behavior) were **not** exercised
+this pass; they still require an actual interactive browser walkthrough.
+
 ## Honest disclosure
 
 The audit environment could not launch a browser or the recovery stack. What follows is the

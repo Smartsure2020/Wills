@@ -1,6 +1,34 @@
 # 14 — Remaining Limitations
 
-## Session-scoped limitations (this audit)
+## Update 2026-07-23 — Part K executed; new findings
+
+The runtime gap below has been closed: Part K (`13_COMMANDS_RUN.md` Section B) was actually run
+on the host on 2026-07-23 (see Section C there and the update at the top of
+`10_TEST_AND_BUILD_RESULTS.md`). Two new items surfaced in the process:
+
+- **Stale checklist-template seed text in the persistent local stack.** The running recovery
+  stack's `postgres-app` Docker volume seeded its `checklist_template` row on 2026-07-22, before
+  the D1 wording fix ("In deceased's name" → "In the deceased's name") landed in
+  `ExecutorChecklistTemplateV1Catalog.cs`. `RecoveryDatabaseBootstrap.SeedChecklistTemplateV1Async`
+  guards reseeding on `(Code, Version)`, so rebuilding/recreating the containers never revisits
+  already-seeded rows — the fix is real and confirmed correct in two from-scratch disposable-DB
+  probes, but the live local stack itself won't show it until an operator either wipes the
+  `willapp-recovery_postgres_app_data` volume or a future gate ships a new template version.
+  Deliberately **not fixed automatically** in this pass, since wiping that volume would also
+  discard other local test data already in it (e.g. the pre-existing `smartsure.test@example.local`
+  account) that this session didn't create and has no authority to discard unasked.
+- **The Part K runbook itself had more wrong than the four issues it was corrected for.**
+  Beyond the env-file/demo-lookups-var/ports/worktree corrections, actually running it surfaced:
+  the connection-string variable is `WILLAPP_DB_CONNECTION`, not `WILLAPP_APP_DB_CONNECTION`
+  (confirmed via `ConnectionStringProvider.cs`); `--run-bootstrap-only` is not a real CLI flag
+  (bootstrap runs automatically at startup, then the process blocks serving HTTP — there's no
+  bootstrap-then-exit mode); the smoke-check endpoint paths (`/api/lookups/countries`,
+  `/api/intake/draft`, `/api/estate/create`, `/api/estate/{id}`) were all wrong — the real routes
+  come from `RouteProvider.cs`/`EndpointProvider.cs`; `RECOVERY_GATE5B2B/samples/intake-min.json`
+  does not exist; and the API container's Debian-slim base image has no `netstat`/`ss` at all.
+  All of these are now corrected in `13_COMMANDS_RUN.md` with the actually-working commands.
+
+## Session-scoped limitations (original — now superseded above for anything executed)
 
 - **No .NET / Docker / PostgreSQL runtime** in the audit environment. All of Part K
   (Validation) is a runbook (`13_COMMANDS_RUN.md`), not an executed result. Build warnings,

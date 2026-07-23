@@ -1,6 +1,43 @@
 # 10 — Test and Build Results
 
-## Honest disclosure
+## Update 2026-07-23 — Part K runbook actually executed
+
+The original audit sandbox had no `dotnet`, `docker`, or `psql`. That gap has since been closed:
+on 2026-07-23, the full Part K runbook (`13_COMMANDS_RUN.md` Section B) was executed for real on
+the Windows/.NET/Docker host, on this branch. Full detail and exact commands are in
+`13_COMMANDS_RUN.md` Section C; the summary:
+
+- Server + client builds: 0 errors (82 and 114 pre-existing warnings respectively, no new ones).
+- Recovery test suite: **129/129 passed**, including the 3 audit tests named below plus the 8
+  `ChecklistTemplateSeedNotesMatchApprovedPromptWording` InlineData cases.
+- Disposable-DB fresh bootstrap: `checklist_template_item` count = 28, confirmed via `psql`.
+- Disposable-DB upgrade probe (pre-Claude `8c7d214` → this audit branch, via a separate git
+  worktree, not a mixed-tree checkout): baseline bootstrapped cleanly, audit branch then applied
+  both migrations and seeded 28 items with zero errors, and a second re-run against the same
+  database was idempotent.
+- `docker compose up -d --build --force-recreate`: all 6 services `Up (healthy)` on
+  frontend `5080` / api `5081` / keycloak `8081`.
+- Authenticated smoke test against the live stack: draft + estate matter created via the real
+  API routes, exactly 28 checklist items returned, `statusText` shows `"To Do"` (fix D2 confirmed
+  live).
+- Cross-user negative: a disposable second Keycloak user got `403` on both the intake and estate
+  matter records, then was deleted.
+- External endpoint scan: no `ESTABLISHED` connections at all inside the API container besides
+  its own loopback.
+
+**One finding did not pass clean**: the *live* stack's checklist item 5 note reads `"In
+deceased's name"` (missing "the"), not the corrected `"In the deceased's name"` that
+`ExecutorChecklistTemplateV1Catalog.cs` and the passing unit test both assert. This is because
+the running stack's Postgres volume seeded that row on 2026-07-22, before the wording fix landed,
+and the bootstrap's `(Code, Version)` reseed guard means it's never revisited. Both disposable-DB
+probes in this session (starting from empty volumes) confirm the *current source* seeds the
+correct text — so this is a stale local data artifact in one persistent volume, not a code
+regression. See `14_REMAINING_LIMITATIONS.md` for the resolution options.
+
+Browser acceptance (`11_BROWSER_ACCEPTANCE.md`) was **not** re-run interactively this pass — the
+same facts were confirmed via direct API calls instead of clicking through the UI.
+
+## Honest disclosure (original, 2026-07-2x — superseded above for anything now executed)
 
 The audit environment (isolated Linux sandbox) has no `dotnet`, no `docker`, and no `psql`
 runtime available. This file therefore records **what would run**, **what should be observed**,
