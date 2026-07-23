@@ -37,6 +37,21 @@ traceability matrices in `04_GATE5B2A_TRACEABILITY.md` and `05_GATE5B2B_TRACEABI
 
 All commands assume `cwd = C:\Users\renault\Documents\AI\WILLAPP` unless noted.
 
+Define once per session and reuse for every `docker compose` invocation below — the recovery
+stack has always been run with an explicit env file, never bare:
+
+```powershell
+$compose = @(
+    "--env-file", ".env.recovery.local",
+    "-f", "docker-compose.recovery.yml"
+)
+```
+
+Do not omit `--env-file .env.recovery.local`. Without it, compose falls back to the
+`docker-compose.recovery.yml` defaults (API `8080`, frontend unset, etc.), which do not match
+this host's actual local configuration (frontend `5080`, API `5081`, Keycloak `8081` — see
+`.env.recovery.local`).
+
 ### B.1 — Confirm audit branch and clean tree state
 
 ```powershell
@@ -89,7 +104,11 @@ Start-Sleep -Seconds 4
 $env:WILLAPP_APP_DB_CONNECTION = "Host=localhost;Port=55555;Database=wills_fresh;Username=postgres;Password=audit"
 $env:ASPNETCORE_ENVIRONMENT = "Recovery"
 $env:WILLAPP_RECOVERY_ADMIN_ACCOUNT_ID = "audit-admin"
-$env:RECOVERY_DEMO_LOOKUPS_ENABLED = "true"
+# NOT "RECOVERY_DEMO_LOOKUPS_ENABLED" — that key does not exist anywhere in the codebase.
+# The actual binding chain is: WILLAPP_RECOVERY_DEMO_LOOKUPS (host/.env)
+#   -> Recovery__EnableDemoLookups (docker-compose.recovery.yml:92, ASP.NET env-var convention)
+#   -> configuration["Recovery:EnableDemoLookups"] (RecoveryDemoLookupCatalog.cs)
+$env:WILLAPP_RECOVERY_DEMO_LOOKUPS = "true"
 dotnet run --project Will-Server-master/WillApp.Server/WillApp.Server.csproj --no-build -- --run-bootstrap-only 2>&1 | Tee-Object -FilePath RECOVERY_GATE5B2AB_AUDIT/_run/bootstrap-fresh.log
 
 # Verify seeded template
@@ -101,17 +120,32 @@ Expected: `COUNT(*) = 28`, first five rows match the seed.
 
 Upgrade probe from pre-Claude (`8c7d214`):
 
+Do **not** `git checkout 8c7d214 -- .../DataAccess` into the active audit working tree — that
+produces a mixed-version source tree (pre-Claude `DataAccess` alongside audit-branch everything
+else) and is unsafe to build with `--no-build`, since nothing guarantees the last `--no-build`
+artifact actually corresponds to the checked-out mix. Use a separate worktree for the pre-Claude
+baseline instead:
+
 ```powershell
-git checkout 8c7d214 -- Will-Server-master/WillApp.Server/DataAccess
-# Bring up bootstrap against a database renamed wills_upgrade
+git worktree add C:\Users\renault\Documents\AI\WILLAPP-PRECLAUDE 8c7d214
+```
+
+```powershell
+# Build and bootstrap the baseline from the worktree, against the disposable DB
+dotnet build C:\Users\renault\Documents\AI\WILLAPP-PRECLAUDE\Will-Server-master\WillApp.Server.sln -c Debug
 $env:WILLAPP_APP_DB_CONNECTION = "Host=localhost;Port=55555;Database=wills_upgrade;Username=postgres;Password=audit"
-dotnet run --project Will-Server-master/WillApp.Server/WillApp.Server.csproj --no-build -- --run-bootstrap-only
-# Then switch back to audit branch and re-run bootstrap on the same DB
-git checkout recovery/gate-5b2ab-conformance-audit -- Will-Server-master/WillApp.Server/DataAccess
+dotnet run --project C:\Users\renault\Documents\AI\WILLAPP-PRECLAUDE\Will-Server-master\WillApp.Server\WillApp.Server.csproj -- --run-bootstrap-only
+
+# Then, from the audit branch (this working tree, unmodified), re-run bootstrap on the SAME DB
 dotnet run --project Will-Server-master/WillApp.Server/WillApp.Server.csproj --no-build -- --run-bootstrap-only
 ```
 
-Both runs should succeed; the second must not error on existing columns/tables.
+Both runs should succeed; the second must not error on existing columns/tables, proving the
+upgrade path is idempotent. Remove the worktree when done:
+
+```powershell
+git worktree remove C:\Users\renault\Documents\AI\WILLAPP-PRECLAUDE
+```
 
 ### B.6 — Cleanup
 
@@ -119,42 +153,48 @@ Both runs should succeed; the second must not error on existing columns/tables.
 docker rm -f wills-audit-pg
 Remove-Item Env:WILLAPP_APP_DB_CONNECTION
 Remove-Item Env:ASPNETCORE_ENVIRONMENT
-Remove-Item Env:RECOVERY_DEMO_LOOKUPS_ENABLED
+Remove-Item Env:WILLAPP_RECOVERY_DEMO_LOOKUPS
 ```
 
 ### B.7 — Docker Compose render + up
 
 ```powershell
-docker compose -f docker-compose.recovery.yml config > RECOVERY_GATE5B2AB_AUDIT/_run/compose-render.yml
-docker compose -f docker-compose.recovery.yml up -d
-docker compose -f docker-compose.recovery.yml ps
+docker compose @compose config --quiet
+docker compose @compose up -d --build --force-recreate
+docker compose @compose ps
 Start-Sleep -Seconds 20
-docker compose -f docker-compose.recovery.yml ps
+docker compose @compose ps
 ```
 
-All six services should read `Up (healthy)`.
+All six services should read `Up (healthy)`. Read the actual published host ports from this
+`ps` output — do not assume; this host's `.env.recovery.local` maps frontend to `5080`, API to
+`5081`, Keycloak to `8081`, but any override in that file wins.
 
 ### B.8 — Authenticated smoke checks
 
-Obtain a bearer token from Keycloak (see `RECOVERY_GATE5B2B/09_BROWSER_ACCEPTANCE.md`). Then:
+Obtain a bearer token from Keycloak (see `RECOVERY_GATE5B2B/09_BROWSER_ACCEPTANCE.md`). Use the
+API's actual published host port from `docker compose @compose ps` (Section B.7) — do not assume
+`8080`; that is the container-internal port, not the host-mapped one (`.env.recovery.local` maps
+it to `5081` on this host). Set it once:
 
 ```powershell
+$apiPort = (docker compose @compose port api 8080).Split(':')[-1]   # confirm against `ps` output
 $T = "<token>"
 
 # Lookup smoke
-Invoke-RestMethod -Headers @{Authorization="Bearer $T"} http://localhost:8080/api/lookups/countries
+Invoke-RestMethod -Headers @{Authorization="Bearer $T"} "http://localhost:$apiPort/api/lookups/countries"
 
 # Will intake draft/review/submit
 $draft = Invoke-RestMethod -Headers @{Authorization="Bearer $T";'Content-Type'='application/json'} `
-  -Method POST http://localhost:8080/api/intake/draft -Body (Get-Content -Raw RECOVERY_GATE5B2B/samples/intake-min.json)
+  -Method POST "http://localhost:$apiPort/api/intake/draft" -Body (Get-Content -Raw RECOVERY_GATE5B2B/samples/intake-min.json)
 # ... (see the walkthrough for full body)
 
 # Estate matter creation
 $matter = Invoke-RestMethod -Headers @{Authorization="Bearer $T";'Content-Type'='application/json'} `
-  -Method POST http://localhost:8080/api/estate/create -Body ("{`"customerId`":$($draft.customerId)}")
+  -Method POST "http://localhost:$apiPort/api/estate/create" -Body ("{`"customerId`":$($draft.customerId)}")
 
 # Verify 28 items
-$detail = Invoke-RestMethod -Headers @{Authorization="Bearer $T"} http://localhost:8080/api/estate/$($matter.id)
+$detail = Invoke-RestMethod -Headers @{Authorization="Bearer $T"} "http://localhost:$apiPort/api/estate/$($matter.id)"
 $detail.items.Count             # -> 28
 $detail.items[0].statusText     # -> "To Do"    (fix D2 verification)
 $detail.items[4].note           # -> "In the deceased's name" (fix D1 verification)
@@ -170,8 +210,11 @@ and `GET /api/estate/{id}` calls. Both must return HTTP 403.
 From the host, confirm the API container is not hitting external endpoints during idle:
 
 ```powershell
-docker exec -it wills-api sh -c "netstat -an | grep -v '127.0.0.1' | grep -v ':5432' | grep -v ':8080' | grep ESTABLISHED"
+docker compose @compose exec api sh -c "netstat -an | grep -v '127.0.0.1' | grep -v ':5432' | grep -v ':8080' | grep ESTABLISHED"
 ```
+
+(`:8080` here is the container's own listen port — `ASPNETCORE_URLS` inside the container — not
+the host-mapped API port; that part of the original filter was correct as-is.)
 
 Any surprise line is a finding.
 
