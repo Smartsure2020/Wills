@@ -31,4 +31,10 @@ public static class NpgTable
     public const string ChecklistItemHistory = "checklist_item_history";
     public const string ChecklistItemDocument = "checklist_item_document";
     public const string CustomerIntakeHistory = "customer_intake_history";
+
+    public const string EstateCalculatorRuleset = "estate_calculator_ruleset";
+    public const string EstateCalculatorRulesetTariff = "estate_calculator_ruleset_tariff";
+    public const string EstateCalculatorRulesetPlan = "estate_calculator_ruleset_plan";
+    public const string EstateCalculatorRulesetConveyanceBand = "estate_calculator_ruleset_conveyance_band";
+    public const string EstateCalculationSnapshot = "estate_calculation_snapshot";
 }

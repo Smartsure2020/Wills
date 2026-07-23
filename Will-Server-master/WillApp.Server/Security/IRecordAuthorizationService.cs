@@ -12,4 +12,5 @@ public interface IRecordAuthorizationService
     Task<bool> CanAccessFlowItemDocumentAsync(int flowItemId, long documentId, CancellationToken cancellationToken);
     Task<bool> CanAccessEstateMatterAsync(int estateMatterId, CancellationToken cancellationToken);
     Task<bool> CanAccessChecklistItemAsync(int checklistInstanceItemId, CancellationToken cancellationToken);
+    Task<bool> CanAccessEstateCalculationSnapshotAsync(long snapshotId, CancellationToken cancellationToken);
 }

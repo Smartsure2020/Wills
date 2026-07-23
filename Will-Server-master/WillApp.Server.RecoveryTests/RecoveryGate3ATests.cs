@@ -52,14 +52,20 @@ public sealed class RecoveryGate3ATests
             "checklist_instance_item",
             "checklist_item_history",
             "checklist_item_document",
-            "customer_intake_history"
+            "customer_intake_history",
+            "estate_calculator_ruleset",
+            "estate_calculator_ruleset_tariff",
+            "estate_calculator_ruleset_plan",
+            "estate_calculator_ruleset_conveyance_band",
+            "estate_calculation_snapshot"
         };
 
         // Gate 5B2B adds 7 new tables (estate_matter, checklist_template, checklist_template_item,
         // checklist_instance, checklist_instance_item, checklist_item_history,
         // checklist_item_document) on top of the 23 tables Gate 5B2A left behind. The Gate 5B2AB
-        // conformance-audit remediation adds one more (customer_intake_history).
-        Assert.Equal(31, tables.Count);
+        // conformance-audit remediation adds one more (customer_intake_history). Gate 5B2C adds 5
+        // more (estate_calculator_ruleset, _tariff, _plan, _conveyance_band, estate_calculation_snapshot).
+        Assert.Equal(36, tables.Count);
         Assert.All(expected, table => Assert.Contains(table, tables));
     }
 

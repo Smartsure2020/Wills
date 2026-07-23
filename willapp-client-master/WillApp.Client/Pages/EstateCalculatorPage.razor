@@ -1,0 +1,459 @@
+@page "/estate/calculator"
+@using WillApp.Client.Core.Models
+
+<PageTitle>Estate Fees Calculator</PageTitle>
+<LoadingPanel IsLoading="@LoadingHandler.IsLoading" />
+
+<main class="intake-form-page estate-calculator-page">
+    <header class="intake-detail-header">
+        <div>
+            <p class="form-eyebrow">Estate administration</p>
+            <h1>Estate Fees Calculator</h1>
+            <p class="form-intro">Estimate executor fees, disbursements, cash liability and life cover need for an estate. Reproduces the approved fee workbook exactly -- all figures come from the server.</p>
+        </div>
+    </header>
+
+    <div class="estate-legal-disclaimer" role="note">
+        <i class="ri-information-line" aria-hidden="true"></i>
+        <span>
+            This tool does not provide legal, financial, or tax advice. It is an estimating aid only.
+            Estate Duty and Capital Gains Tax are figures you must supply yourself -- this tool does not calculate them.
+        </span>
+    </div>
+
+    @* ══════════════════════════════════════════
+       1. Plan
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Plan</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="plan">Plan</label>
+                <select id="plan" class="form-control" @bind="Input.Plan">
+                    @foreach (var plan in Enum.GetValues<PlanCode>())
+                    {
+                        <option value="@plan">@PlanLabel(plan)</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       2. Creditor advert
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Creditor Advert</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("Government Gazette advert", Input.CreditorGazetteAdvert, v => Input.CreditorGazetteAdvert = v, "creditor-gazette")
+            @YesNoField("Other newspaper advert", Input.CreditorNewspaperAdvert, v => Input.CreditorNewspaperAdvert = v, "creditor-newspaper")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       3. Late & Distribution advert
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Late &amp; Distribution (L&amp;D) Advert</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("Government Gazette advert", Input.LdGazetteAdvert, v => Input.LdGazetteAdvert = v, "ld-gazette")
+            @YesNoField("Other newspaper advert", Input.LdNewspaperAdvert, v => Input.LdNewspaperAdvert = v, "ld-newspaper")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       4. Master fee & estate value
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Master Fee &amp; Estate Value</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("Estate value between R250,000 and R400,000", Input.MasterFeeMiddleBand, v => Input.MasterFeeMiddleBand = v, "master-fee-band")
+            <div class="form-field">
+                <label for="estate-value">Estate value</label>
+                <input id="estate-value" class="form-control" type="number" min="0" step="0.01" @bind="Input.EstateValue" />
+            </div>
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       5. Vehicles
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Vehicles</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="vehicle-count">Vehicle count</label>
+                <input id="vehicle-count" class="form-control" type="number" min="0" step="1" @bind="Input.VehicleCount" />
+            </div>
+            @YesNoField("Licence disk renewals", Input.LicenceDiskRenewals, v => Input.LicenceDiskRenewals = v, "licence-disk-renewals")
+            @YesNoField("NATIS duplicate", Input.NatisDuplicate, v => Input.NatisDuplicate = v, "natis-duplicate")
+            @YesNoField("Vehicle valuations", Input.VehicleValuations, v => Input.VehicleValuations = v, "vehicle-valuations")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       6. Firearms
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Firearms</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("Run firearm report", Input.RunFirearmReport, v => Input.RunFirearmReport = v, "run-firearm-report")
+            <div class="form-field">
+                <label for="firearm-storage-months">Firearm storage (months)</label>
+                <input id="firearm-storage-months" class="form-control" type="number" min="0" step="1" @bind="Input.FirearmStorageMonths" />
+            </div>
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       7. Property
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Property</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="property-count">Property count</label>
+                <input id="property-count" class="form-control" type="number" min="0" step="1" @bind="Input.PropertyCount" />
+            </div>
+            <div class="form-field">
+                <label for="total-property-value">Total property value</label>
+                <input id="total-property-value" class="form-control" type="number" min="0" step="0.01" @bind="Input.TotalPropertyValue" />
+            </div>
+            <div class="form-field">
+                <label for="total-outstanding-bond">Total outstanding bond</label>
+                <input id="total-outstanding-bond" class="form-control" type="number" min="0" step="0.01" @bind="Input.TotalOutstandingBond" />
+            </div>
+            @YesNoField("Conveyancing", Input.Conveyancing, v => Input.Conveyancing = v, "conveyancing")
+            @YesNoField("Attorney disbursements", Input.AttorneyDisbursements, v => Input.AttorneyDisbursements = v, "attorney-disbursements")
+            @YesNoField("Rates & tax clearances", Input.RatesAndTaxClearances, v => Input.RatesAndTaxClearances = v, "rates-tax-clearances")
+            @YesNoField("Levy clearances", Input.LevyClearances, v => Input.LevyClearances = v, "levy-clearances")
+            @YesNoField("Property valuation", Input.PropertyValuation, v => Input.PropertyValuation = v, "property-valuation")
+            @YesNoField("Bond cancellation fees", Input.BondCancellationFees, v => Input.BondCancellationFees = v, "bond-cancellation-fees")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       8. Business
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Business</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="business-count">Business count</label>
+                <input id="business-count" class="form-control" type="number" min="0" step="1" @bind="Input.BusinessCount" />
+            </div>
+            @YesNoField("Business valuation", Input.BusinessValuation, v => Input.BusinessValuation = v, "business-valuation")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       9. Provisions
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Provisions</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("Provisional tax practitioner", Input.ProvisionalTaxPractitioner, v => Input.ProvisionalTaxPractitioner = v, "provisional-tax-practitioner")
+            @YesNoField("Cellphone provision", Input.CellphoneProvision, v => Input.CellphoneProvision = v, "cellphone-provision")
+            @YesNoField("Multichoice / DSTV provision", Input.MultichoiceProvision, v => Input.MultichoiceProvision = v, "multichoice-provision")
+            @YesNoField("Provisional income tax", Input.ProvisionalIncomeTax, v => Input.ProvisionalIncomeTax = v, "provisional-income-tax")
+            @YesNoField("Medical Aid provision", Input.MedicalAidProvision, v => Input.MedicalAidProvision = v, "medical-aid-provision")
+            @YesNoField("Bespoke executor services", Input.BespokeExecutorServices, v => Input.BespokeExecutorServices = v, "bespoke-executor-services")
+            @YesNoField("Other provisions", Input.OtherProvisions, v => Input.OtherProvisions = v, "other-provisions")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       10. Trust
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Trust</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="trust-capital">Trust capital</label>
+                <input id="trust-capital" class="form-control" type="number" min="0" step="0.01" @bind="Input.TrustCapital" />
+            </div>
+            <div class="form-field">
+                <label for="trust-term-years">Trust term (years)</label>
+                <input id="trust-term-years" class="form-control" type="number" min="0" step="1" @bind="Input.TrustTermYears" />
+            </div>
+            @YesNoField("Trust selected", Input.TrustSelected, v => Input.TrustSelected = v, "trust-selected")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       11. Debt
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Debt</h2>
+            <p>Outstanding bond is captured under Property above and is not re-entered here.</p>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="home-loans">Home loans</label>
+                <input id="home-loans" class="form-control" type="number" min="0" step="0.01" @bind="Input.HomeLoans" />
+            </div>
+            <div class="form-field">
+                <label for="car-financing">Car financing</label>
+                <input id="car-financing" class="form-control" type="number" min="0" step="0.01" @bind="Input.CarFinancing" />
+            </div>
+            <div class="form-field">
+                <label for="short-term-loans">Short-term loans</label>
+                <input id="short-term-loans" class="form-control" type="number" min="0" step="0.01" @bind="Input.ShortTermLoans" />
+            </div>
+            <div class="form-field">
+                <label for="credit-card">Credit card</label>
+                <input id="credit-card" class="form-control" type="number" min="0" step="0.01" @bind="Input.CreditCard" />
+            </div>
+            <div class="form-field">
+                <label for="clothing-accounts">Clothing accounts</label>
+                <input id="clothing-accounts" class="form-control" type="number" min="0" step="0.01" @bind="Input.ClothingAccounts" />
+            </div>
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       12. Taxes
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Taxes</h2>
+            <p>Manual, estimated figures -- not calculated by this tool. Supply your own Estate Duty and Capital Gains Tax estimates.</p>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="estate-duty">Estate Duty (manual estimate)</label>
+                <input id="estate-duty" class="form-control" type="number" min="0" step="0.01" @bind="Input.EstateDuty" />
+            </div>
+            <div class="form-field">
+                <label for="capital-gains-tax">Capital Gains Tax (manual estimate)</label>
+                <input id="capital-gains-tax" class="form-control" type="number" min="0" step="0.01" @bind="Input.CapitalGainsTax" />
+            </div>
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       13. EOP extenders
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>EOP Extenders</h2>
+        </div>
+        <div class="form-grid">
+            @YesNoField("EOP Light", Input.EopLight, v => Input.EopLight = v, "eop-light")
+            @YesNoField("EOP Classic", Input.EopClassic, v => Input.EopClassic = v, "eop-classic")
+            @YesNoField("EOP Premium", Input.EopPremium, v => Input.EopPremium = v, "eop-premium")
+        </div>
+    </section>
+
+    @* ══════════════════════════════════════════
+       14. Life cover
+       ══════════════════════════════════════════ *@
+    <section class="form-card">
+        <div class="section-heading">
+            <h2>Life Cover</h2>
+        </div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="existing-life-cover">Existing life cover on record</label>
+                <input id="existing-life-cover" class="form-control" type="number" min="0" step="0.01" @bind="Input.ExistingLifeCover" />
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions estate-calculator-actions">
+        <button type="button" class="submit-action" disabled="@_isCalculating" @onclick="Calculate">
+            <i class="ri-calculator-line" aria-hidden="true"></i>
+            @(_isCalculating ? "Calculating..." : "Calculate")
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(CalculateError))
+    {
+        <div class="submit-error-banner" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            <span>@CalculateError</span>
+        </div>
+    }
+
+    @if (Output is not null)
+    {
+        var o = Output;
+
+        <section class="form-card estate-calculator-results">
+            <div class="section-heading">
+                <h2>Results</h2>
+                <p>Ruleset @o.RulesetCode v@o.RulesetVersion</p>
+            </div>
+
+            @* ---- Fees ---- *@
+            <div class="review-group estate-result-group">
+                <h3>Fees</h3>
+                <dl class="review-dl">
+                    <dt>Executor remuneration</dt><dd>@FormatCurrency(o.ExecutorRemuneration_F16)</dd>
+                    <dt>Conveyancing</dt><dd>@FormatCurrency(o.Conveyancing_F30)</dd>
+                    <dt>Trust admin fees</dt><dd>@FormatCurrency(o.TrustAdminFees_F50)</dd>
+                    <dt class="estate-result-total-label">Total Fees</dt><dd class="estate-result-total-value">@FormatCurrency(o.TotalFees_F63)</dd>
+                </dl>
+            </div>
+
+            @* ---- Disbursements ---- *@
+            <div class="review-group estate-result-group">
+                <h3>Disbursements</h3>
+                <dl class="review-dl">
+                    <dt>Creditor Gazette advert</dt><dd>@FormatCurrency(o.CreditorGazetteAdvert_G6)</dd>
+                    <dt>Creditor newspaper advert</dt><dd>@FormatCurrency(o.CreditorNewspaperAdvert_G7)</dd>
+                    <dt>L&amp;D Gazette advert</dt><dd>@FormatCurrency(o.LdGazetteAdvert_G9)</dd>
+                    <dt>L&amp;D newspaper advert</dt><dd>@FormatCurrency(o.LdNewspaperAdvert_G10)</dd>
+                    <dt>Master fee (middle band)</dt><dd>@FormatCurrency(o.MasterFeeMiddleBand_G13)</dd>
+                    <dt>Master fee (high band)</dt><dd>@FormatCurrency(o.MasterFeeHighBand_G14)</dd>
+                    <dt>Licence disk renewals</dt><dd>@FormatCurrency(o.LicenceDiskRenewals_G19)</dd>
+                    <dt>NATIS duplicate</dt><dd>@FormatCurrency(o.NatisDuplicate_G20)</dd>
+                    <dt>Vehicle valuations</dt><dd>@FormatCurrency(o.VehicleValuations_G21)</dd>
+                    <dt>Firearm report</dt><dd>@FormatCurrency(o.FirearmReport_G24)</dd>
+                    <dt>Firearm storage</dt><dd>@FormatCurrency(o.FirearmStorage_G25)</dd>
+                    <dt>Attorney disbursements</dt><dd>@FormatCurrency(o.AttorneyDisbursements_G31)</dd>
+                    <dt>Rates &amp; tax clearances</dt><dd>@FormatCurrency(o.RatesAndTaxClearances_G32)</dd>
+                    <dt>Levy clearances</dt><dd>@FormatCurrency(o.LevyClearances_G33)</dd>
+                    <dt>Property valuation</dt><dd>@FormatCurrency(o.PropertyValuation_G34)</dd>
+                    <dt>Bond cancellation fees</dt><dd>@FormatCurrency(o.BondCancellationFees_G35)</dd>
+                    <dt>Business valuation</dt><dd>@FormatCurrency(o.BusinessValuation_G38)</dd>
+                    <dt>Provisional tax practitioner</dt><dd>@FormatCurrency(o.ProvisionalTaxPractitioner_G40)</dd>
+                    <dt>Bespoke executor services</dt><dd>@FormatCurrency(o.BespokeExecutorServices_G45)</dd>
+                    <dt>Other provisions</dt><dd>@FormatCurrency(o.OtherProvisions_G46)</dd>
+                    <dt class="estate-result-total-label">Total Disbursements</dt><dd class="estate-result-total-value">@FormatCurrency(o.TotalDisbursements_G63)</dd>
+                </dl>
+            </div>
+
+            @* ---- Cash Liability ---- *@
+            <div class="review-group estate-result-group">
+                <h3>Cash Liability</h3>
+                <dl class="review-dl">
+                    <dt>Cellphone provision</dt><dd>@FormatCurrency(o.CellphoneProvision_H41)</dd>
+                    <dt>Multichoice provision</dt><dd>@FormatCurrency(o.MultichoiceProvision_H42)</dd>
+                    <dt>Provisional income tax</dt><dd>@FormatCurrency(o.ProvisionalIncomeTax_H43)</dd>
+                    <dt>Medical Aid provision <span class="estate-result-note">(not included in total)</span></dt><dd>@FormatCurrency(o.MedicalAidProvision_H44)</dd>
+                    <dt>Outstanding bond</dt><dd>@FormatCurrency(o.OutstandingBond_H52)</dd>
+                    <dt>Home loans</dt><dd>@FormatCurrency(o.HomeLoans_H53)</dd>
+                    <dt>Car financing</dt><dd>@FormatCurrency(o.CarFinancing_H54)</dd>
+                    <dt>Short-term loans</dt><dd>@FormatCurrency(o.ShortTermLoans_H55)</dd>
+                    <dt>Credit card</dt><dd>@FormatCurrency(o.CreditCard_H56)</dd>
+                    <dt>Clothing accounts</dt><dd>@FormatCurrency(o.ClothingAccounts_H57)</dd>
+                    <dt>Estate Duty</dt><dd>@FormatCurrency(o.EstateDuty_H59)</dd>
+                    <dt>Capital Gains Tax</dt><dd>@FormatCurrency(o.CapitalGainsTax_H60)</dd>
+                    <dt class="estate-result-total-label">Total Cash Liability</dt><dd class="estate-result-total-value">@FormatCurrency(o.TotalCashLiability_H63)</dd>
+                </dl>
+            </div>
+
+            @* ---- Plan Comparison ---- *@
+            <div class="review-group estate-result-group">
+                <h3>Plan Comparison</h3>
+                <dl class="review-dl">
+                    <dt>Plan MIB</dt><dd>@FormatMib(o.PlanMib_J4)</dd>
+                    <dt>Plan EOP</dt><dd>@FormatCurrency(o.PlanEop_K4)</dd>
+                    <dt>Plan GAP</dt><dd>@FormatCurrency(o.PlanGap_L4)</dd>
+                    <dt>What I need (Fees)</dt><dd>@FormatCurrency(o.WhatINeedFees_J5)</dd>
+                    <dt>What I need (Disbursements)</dt><dd>@FormatCurrency(o.WhatINeedDisbursements_K5)</dd>
+                    <dt>MIB difference</dt><dd>@FormatCurrency(o.MibDifference_J6)</dd>
+                    <dt>EOP difference</dt><dd>@FormatCurrency(o.EopDifference_K6)</dd>
+                    <dt>EOP Light value</dt><dd>@FormatCurrency(o.EopLightValue_K7)</dd>
+                    <dt>EOP Classic value</dt><dd>@FormatCurrency(o.EopClassicValue_K8)</dd>
+                    <dt>EOP Premium value</dt><dd>@FormatCurrency(o.EopPremiumValue_K9)</dd>
+                    <dt>EOP extenders total</dt><dd>@FormatCurrency(o.EopExtendersTotal_K10)</dd>
+                    <dt>What I need (EOP)</dt><dd>@FormatCurrency(o.WhatINeedEop_K11)</dd>
+                    <dt>Total EOP capacity</dt><dd>@FormatCurrency(o.TotalEopCapacity_K12)</dd>
+                    <dt>EOP surplus / shortfall</dt><dd>@FormatCurrency(o.EopSurplusShortfall_K13)</dd>
+                </dl>
+            </div>
+
+            @* ---- Life Cover ---- *@
+            <div class="review-group estate-result-group">
+                <h3>Life Cover</h3>
+                <dl class="review-dl">
+                    <dt>Life cover need</dt><dd>@FormatCurrency(o.LifeCoverNeed_J17)</dd>
+                    <dt>Life cover difference</dt><dd>@FormatCurrency(o.LifeCoverDifference_J19)</dd>
+                </dl>
+            </div>
+
+            @if (CanSave)
+            {
+                <div class="estate-calculator-save">
+                    <div class="form-field">
+                        <label for="save-label">Label (optional)</label>
+                        <input id="save-label" class="form-control" type="text" @bind="_saveLabel" placeholder="e.g. Initial estimate" />
+                    </div>
+                    <button type="button" class="secondary-action" disabled="@_isSaving" @onclick="Save">
+                        <i class="ri-save-line" aria-hidden="true"></i>
+                        @(_isSaving ? "Saving..." : "Save this calculation")
+                    </button>
+                </div>
+
+                @if (SavedSnapshotId is not null)
+                {
+                    <div class="validation-pass" role="status">
+                        <i class="ri-check-line" aria-hidden="true"></i>
+                        <span>Calculation saved (snapshot id @SavedSnapshotId).</span>
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(SaveError))
+                {
+                    <div class="submit-error-banner" role="alert">
+                        <i class="ri-error-warning-line" aria-hidden="true"></i>
+                        <span>@SaveError</span>
+                    </div>
+                }
+            }
+        </section>
+    }
+</main>
+
+@code {
+    private static string PlanLabel(PlanCode plan) => plan switch
+    {
+        PlanCode.Coreplan => "Coreplan",
+        PlanCode.FeeplanClassic => "Feeplan Classic",
+        PlanCode.Bronze => "Bronze",
+        PlanCode.Silver => "Silver",
+        PlanCode.Gold => "Gold",
+        PlanCode.Platinum => "Platinum",
+        PlanCode.Diamond => "Diamond",
+        PlanCode.Unlimited => "Unlimited",
+        _ => plan.ToString()
+    };
+
+    private RenderFragment YesNoField(string label, bool value, Action<bool> setValue, string fieldId) =>
+        @<div class="form-field">
+            <label>@label</label>
+            <div class="radio-group">
+                <label class="radio-option @(value ? "radio-option-selected" : "")">
+                    <input type="radio" name="@fieldId" checked="@(value)" @onchange="() => setValue(true)" />
+                    <span>Yes</span>
+                </label>
+                <label class="radio-option @(!value ? "radio-option-selected" : "")">
+                    <input type="radio" name="@fieldId" checked="@(!value)" @onchange="() => setValue(false)" />
+                    <span>No</span>
+                </label>
+            </div>
+        </div>;
+}

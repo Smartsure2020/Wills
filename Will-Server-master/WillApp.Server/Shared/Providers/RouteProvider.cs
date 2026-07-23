@@ -10,4 +10,5 @@ public static class RouteProvider
     public const string Flow = $"{_baseRoute}{nameof(Flow)}";
     public const string WillIntake = $"{_baseRoute}{nameof(WillIntake)}";
     public const string EstateMatter = $"{_baseRoute}{nameof(EstateMatter)}";
+    public const string EstateCalculator = $"{_baseRoute}{nameof(EstateCalculator)}";
 }

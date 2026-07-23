@@ -198,6 +198,56 @@ public static class NpgColumn
         public const string ChangeSummary = "change_summary";
     }
 
+    public sealed class EstateCalculatorRuleset
+    {
+        public const string Code = "code";
+        public const string Version = "version";
+        public const string Title = "title";
+        public const string WorkbookFilename = "workbook_filename";
+        public const string WorkbookSha256 = "workbook_sha256";
+        public const string TrustAdminFeePercent = "trust_admin_fee_percent";
+        public const string TrustDiscountRate = "trust_discount_rate";
+        public const string ApprovalStatus = "approval_status";
+        public const string EffectiveFrom = "effective_from";
+        public const string RetiredAt = "retired_at";
+        public const string RulesetId = "ruleset_id";
+    }
+
+    public sealed class EstateCalculatorRulesetTariff
+    {
+        public const string Code = "code";
+        public const string Label = "label";
+        public const string SourceCell = "source_cell";
+        public const string Amount = "amount";
+    }
+
+    public sealed class EstateCalculatorRulesetPlan
+    {
+        public const string PlanCode = "plan_code";
+        public const string Mib = "mib";
+        public const string Ilb = "ilb";
+        public const string Eop = "eop";
+        public const string Gap = "gap";
+        public const string SourceRow = "source_row";
+    }
+
+    public sealed class EstateCalculatorRulesetConveyanceBand
+    {
+        public const string BandIndex = "band_index";
+        public const string LowerBound = "lower_bound";
+        public const string BaseFee = "base_fee";
+        public const string IncrementFee = "increment_fee";
+        public const string IncrementValue = "increment_value";
+    }
+
+    public sealed class EstateCalculationSnapshot
+    {
+        public const string Label = "label";
+        public const string InputJson = "input_payload_json";
+        public const string OutputJson = "output_payload_json";
+        public const string WorkbookSha256 = "workbook_sha256";
+    }
+
     public sealed class Flow
     {
         public const string ClientRequestId = "client_request_id";

@@ -72,6 +72,9 @@ App_Data/uploads/
 # Audit runtime artifacts (build logs, API response dumps, etc. from RECOVERY_GATE5B2AB_AUDIT/13_COMMANDS_RUN.md)
 RECOVERY_GATE5B2AB_AUDIT/_run/
 
+# Gate 5B2C runtime artifacts (bootstrap logs, Excel-COM parity harness results/logs)
+RECOVERY_GATE5B2C/_run/
+
 # Local agent state
 .claude/
 .agents/

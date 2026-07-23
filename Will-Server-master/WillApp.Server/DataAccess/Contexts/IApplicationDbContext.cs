@@ -39,6 +39,12 @@ public interface IApplicationDbContext
     DbSet<ChecklistItemDocument> ChecklistItemDocument { get; }
     DbSet<CustomerIntakeHistory> CustomerIntakeHistory { get; }
 
+    DbSet<EstateCalculatorRuleset> EstateCalculatorRuleset { get; }
+    DbSet<EstateCalculatorRulesetTariff> EstateCalculatorRulesetTariff { get; }
+    DbSet<EstateCalculatorRulesetPlan> EstateCalculatorRulesetPlan { get; }
+    DbSet<EstateCalculatorRulesetConveyanceBand> EstateCalculatorRulesetConveyanceBand { get; }
+    DbSet<EstateCalculationSnapshot> EstateCalculationSnapshot { get; }
+
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

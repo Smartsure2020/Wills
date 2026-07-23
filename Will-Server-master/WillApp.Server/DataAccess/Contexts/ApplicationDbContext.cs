@@ -57,4 +57,10 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<ChecklistItemHistory> ChecklistItemHistory { get; set; }
     public DbSet<ChecklistItemDocument> ChecklistItemDocument { get; set; }
     public DbSet<CustomerIntakeHistory> CustomerIntakeHistory { get; set; }
+
+    public DbSet<EstateCalculatorRuleset> EstateCalculatorRuleset { get; set; }
+    public DbSet<EstateCalculatorRulesetTariff> EstateCalculatorRulesetTariff { get; set; }
+    public DbSet<EstateCalculatorRulesetPlan> EstateCalculatorRulesetPlan { get; set; }
+    public DbSet<EstateCalculatorRulesetConveyanceBand> EstateCalculatorRulesetConveyanceBand { get; set; }
+    public DbSet<EstateCalculationSnapshot> EstateCalculationSnapshot { get; set; }
 }

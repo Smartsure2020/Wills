@@ -51,4 +51,5 @@ public sealed class Customer
     public ICollection<Flow> Flows { get; set; } = new HashSet<Flow>();
     public ICollection<FlowControl> FlowControls { get; set; } = new HashSet<FlowControl>();
     public ICollection<EstateMatter> EstateMatters { get; set; } = new HashSet<EstateMatter>();
+    public ICollection<EstateCalculationSnapshot> EstateCalculationSnapshots { get; set; } = new HashSet<EstateCalculationSnapshot>();
 }

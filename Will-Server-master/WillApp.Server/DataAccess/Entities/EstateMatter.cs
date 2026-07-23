@@ -19,4 +19,5 @@ public sealed class EstateMatter
     public Account AssignedOwnerAccount { get; set; }
 
     public ICollection<ChecklistInstance> ChecklistInstances { get; set; } = new HashSet<ChecklistInstance>();
+    public ICollection<EstateCalculationSnapshot> EstateCalculationSnapshots { get; set; } = new HashSet<EstateCalculationSnapshot>();
 }

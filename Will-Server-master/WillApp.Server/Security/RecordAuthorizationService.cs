@@ -178,4 +178,24 @@ public sealed class RecordAuthorizationService : IRecordAuthorizationService
                 || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
                 cancellationToken);
     }
+
+    // Authorizes through the linked Customer and/or Estate Matter's existing authorization
+    // chain -- no new privileged role is introduced for the estate calculator
+    // (RECOVERY_GATE5B2C_HANDOFF/06 § Authorization mirror).
+    public async Task<bool> CanAccessEstateCalculationSnapshotAsync(long snapshotId, CancellationToken cancellationToken)
+    {
+        if (snapshotId <= 0) return false;
+
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId)) return false;
+
+        return await _context.EstateCalculationSnapshot
+            .Where(c => c.Id == snapshotId)
+            .AnyAsync(c => (c.Customer != null && (c.Customer.AssignedTo == accountId || c.Customer.CreatedBy == accountId))
+                || (c.EstateMatter != null && (c.EstateMatter.AssignedOwner == accountId || c.EstateMatter.CreatedBy == accountId
+                    || c.EstateMatter.Customer.AssignedTo == accountId || c.EstateMatter.Customer.CreatedBy == accountId))
+                || c.CreatedBy == accountId
+                || _context.Account.Any(a => a.Id == accountId && a.Active && a.ManageAll),
+                cancellationToken);
+    }
 }

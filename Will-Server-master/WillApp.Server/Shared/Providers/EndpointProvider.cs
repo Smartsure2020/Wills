@@ -70,4 +70,12 @@ public static class EndpointProvider
         public const string ItemHistory = nameof(ItemHistory);
         public const string LinkDocument = nameof(LinkDocument);
     }
+
+    public sealed class EstateCalculator
+    {
+        public const string Calculate = nameof(Calculate);
+        public const string Save = nameof(Save);
+        public const string Get = nameof(Get);
+        public const string List = nameof(List);
+    }
 }

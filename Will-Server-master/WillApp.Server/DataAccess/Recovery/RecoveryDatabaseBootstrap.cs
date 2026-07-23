@@ -16,9 +16,11 @@ public static class RecoveryDatabaseBootstrap
         await ApplyGate5B2AMigrationAsync(context);
         await ApplyGate5B2BMigrationAsync(context);
         await ApplyGate5B2ABMigrationAsync(context);
+        await ApplyGate5B2CMigrationAsync(context);
         await SeedTechnicalRowsAsync(context, configuration);
         await SeedChecklistTemplateV1Async(context);
         await SeedChecklistTemplateV2Async(context);
+        await SeedEstateCalculatorRulesetV1Async(context);
 
         if (environment.IsEnvironment("Recovery") && RecoveryDemoLookupCatalog.IsEnabled(configuration))
         {
@@ -100,6 +102,35 @@ public static class RecoveryDatabaseBootstrap
         if (!File.Exists(scriptPath))
         {
             scriptPath = Path.Combine(Directory.GetCurrentDirectory(), "DataAccess", "Schema", "Migration_Gate5B2AB.sql");
+        }
+
+        if (!File.Exists(scriptPath))
+        {
+            return;
+        }
+
+        var script = await File.ReadAllTextAsync(scriptPath);
+
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            return;
+        }
+
+        await context.Database.ExecuteSqlRawAsync(script);
+    }
+
+    /// <summary>
+    /// Applies the Gate 5B2C estate fees calculator schema additions (ruleset header/tariff/plan/
+    /// conveyance-band tables, calculation snapshot table). Additive and idempotent, safe to
+    /// re-run against both a fresh database and an existing one.
+    /// </summary>
+    private static async Task ApplyGate5B2CMigrationAsync(ApplicationDbContext context)
+    {
+        var scriptPath = Path.Combine(AppContext.BaseDirectory, "DataAccess", "Schema", "Migration_Gate5B2C.sql");
+
+        if (!File.Exists(scriptPath))
+        {
+            scriptPath = Path.Combine(Directory.GetCurrentDirectory(), "DataAccess", "Schema", "Migration_Gate5B2C.sql");
         }
 
         if (!File.Exists(scriptPath))
@@ -266,6 +297,85 @@ public static class RecoveryDatabaseBootstrap
                 Active = true,
                 ManageAll = true,
                 DateCreated = DateTime.UtcNow
+            });
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Seeds the Gate 5B2C workbook-parity ruleset (ESTATE_FEE_V1) from
+    /// EstateCalculatorRulesetV1Catalog. Guarded on (code, version) so restarts never duplicate
+    /// rows; never mutates a ruleset that already exists (EstateCalculatorRulesetGuard is the
+    /// runtime defence for any future code path that might attempt it -- a workbook correction
+    /// requires a new version row).
+    /// </summary>
+    private static async Task SeedEstateCalculatorRulesetV1Async(ApplicationDbContext context)
+    {
+        var existing = await context.EstateCalculatorRuleset.FirstOrDefaultAsync(r =>
+            r.Code == EstateCalculatorRulesetV1Catalog.RulesetCode
+            && r.Version == EstateCalculatorRulesetV1Catalog.RulesetVersion);
+
+        if (existing is not null)
+        {
+            return;
+        }
+
+        var ruleset = new EstateCalculatorRuleset
+        {
+            Code = EstateCalculatorRulesetV1Catalog.RulesetCode,
+            Version = EstateCalculatorRulesetV1Catalog.RulesetVersion,
+            Title = EstateCalculatorRulesetV1Catalog.Title,
+            WorkbookFilename = EstateCalculatorRulesetV1Catalog.WorkbookFilename,
+            WorkbookSha256 = EstateCalculatorRulesetV1Catalog.WorkbookSha256,
+            TrustAdminFeePercent = EstateCalculatorRulesetV1Catalog.TrustAdminFeePercent,
+            TrustDiscountRate = EstateCalculatorRulesetV1Catalog.TrustDiscountRate,
+            ApprovalStatus = (int)EstateCalculatorRulesetApprovalStatus.ManagementWorkbookParity,
+            // Management did not supply an effective date for the workbook -- do not invent one
+            // from the seed timestamp (same convention as ChecklistTemplate, Gate 5B2B).
+            EffectiveFrom = null,
+            DateCreated = DateTime.UtcNow
+        };
+
+        context.EstateCalculatorRuleset.Add(ruleset);
+        await context.SaveChangesAsync();
+
+        foreach (var tariff in EstateCalculatorRulesetV1Catalog.Tariffs)
+        {
+            context.EstateCalculatorRulesetTariff.Add(new EstateCalculatorRulesetTariff
+            {
+                RulesetId = ruleset.Id,
+                Code = tariff.Code,
+                Label = tariff.Label,
+                SourceCell = tariff.SourceCell,
+                Amount = tariff.Amount
+            });
+        }
+
+        foreach (var plan in EstateCalculatorRulesetV1Catalog.Plans)
+        {
+            context.EstateCalculatorRulesetPlan.Add(new EstateCalculatorRulesetPlan
+            {
+                RulesetId = ruleset.Id,
+                PlanCode = (int)plan.Plan,
+                Mib = plan.Mib,
+                Ilb = plan.Ilb,
+                Eop = plan.Eop,
+                Gap = plan.Gap,
+                SourceRow = plan.SourceRow
+            });
+        }
+
+        foreach (var band in EstateCalculatorRulesetV1Catalog.ConveyanceBands)
+        {
+            context.EstateCalculatorRulesetConveyanceBand.Add(new EstateCalculatorRulesetConveyanceBand
+            {
+                RulesetId = ruleset.Id,
+                BandIndex = band.BandIndex,
+                LowerBound = band.LowerBound,
+                BaseFee = band.BaseFee,
+                IncrementFee = band.IncrementFee,
+                IncrementValue = band.IncrementValue
             });
         }
 
