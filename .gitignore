@@ -69,6 +69,9 @@ temp/
 uploads/
 App_Data/uploads/
 
+# Audit runtime artifacts (build logs, API response dumps, etc. from RECOVERY_GATE5B2AB_AUDIT/13_COMMANDS_RUN.md)
+RECOVERY_GATE5B2AB_AUDIT/_run/
+
 # Local agent state
 .claude/
 .agents/
