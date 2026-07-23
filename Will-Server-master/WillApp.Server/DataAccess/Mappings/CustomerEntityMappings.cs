@@ -24,7 +24,7 @@ public static class CustomerEntityMappings
             Occupation = c.Occupation,
             HighestEducation = c.HighestEducation,
             MonthlyIncome = c.MonthlyIncome,
-            IsSmoker = c.IsSmoker,
+            IsSmoker = c.IsSmoker ?? false,
             RegisteredDonor = c.RegisteredDonor,
             WillDonate = c.WillDonate,
             Active = c.Active,
@@ -35,6 +35,20 @@ public static class CustomerEntityMappings
             CreatedBy = c.CreatedByAccount.FirstName + " " + c.CreatedByAccount.LastName,
             DateOfBirth = c.DateOfBirth,
             DateCreated = c.DateCreated,
+        });
+    }
+
+    public static IQueryable<CustomerListItemDto> MapToCustomerListItemDto(this IQueryable<Customer> entity)
+    {
+        return entity.Select(c => new CustomerListItemDto()
+        {
+            Id = c.Id,
+            FirstName = c.FirstName,
+            LastName = c.LastName,
+            Broker = c.AssignedTo,
+            Country = c.CountryOfOrigin != null ? c.CountryOfOrigin.Description : string.Empty,
+            IntakeStatus = c.IntakeStatus,
+            DateCreated = c.DateCreated
         });
     }
 
@@ -57,7 +71,7 @@ public static class CustomerEntityMappings
                 Occupation = c.Occupation,
                 HighestEducation = c.HighestEducation,
                 MonthlyIncome = c.MonthlyIncome,
-                IsSmoker = c.IsSmoker,
+                IsSmoker = c.IsSmoker ?? false,
                 RegisteredDonor = c.RegisteredDonor,
                 WillDonate = c.WillDonate,
                 Active = c.Active,
@@ -98,7 +112,7 @@ public static class CustomerEntityMappings
             Occupation = entity.Occupation,
             HighestEducation = entity.HighestEducation,
             MonthlyIncome = entity.MonthlyIncome,
-            IsSmoker = entity.IsSmoker,
+            IsSmoker = entity.IsSmoker ?? false,
             RegisteredDonor = entity.RegisteredDonor,
             WillDonate = entity.WillDonate,
             Active = entity.Active,

@@ -18,20 +18,12 @@
                         </label>
                     </div>
                     <div class="flex flex-col gap-2">
-                        <div class="flex items-center gap-2 ">
-                            <a>
-                                <img src="@IconProvider.BlueMail" class="w-5 card-bg p-1 rounded-md cursor-pointer" />
-                            </a>
-                            <label class="w-48 text-xs text-gray-500 tw-ft-poppins cursor-pointer truncate">
-                                @CustomerData.Email
-                            </label>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <img src="@IconProvider.Phone" class="w-5 card-bg p-1 rounded-md cursor-pointer" alt=""/>
-                            <label class="text-xs text-gray-500 tw-ft-poppins cursor-pointer">
-                                @CustomerData.ContactNumber
-                            </label>
-                        </div>
+                        <label class="w-48 text-xs text-gray-500 tw-ft-poppins truncate">
+                            @CustomerData.Country
+                        </label>
+                        <label class="text-xs text-gray-500 tw-ft-poppins">
+                            @CustomerData.IntakeStatus &middot; @CustomerData.DateCreated.ToString("yyyy-MM-dd")
+                        </label>
                     </div>
                 </div>
             </div>

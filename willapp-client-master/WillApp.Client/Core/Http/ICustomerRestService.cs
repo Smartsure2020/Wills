@@ -12,7 +12,7 @@ public interface ICustomerRestService
     Task<CustomerDto> GetCustomer(int customerId);
 
     [Get("/Customer/AdvancedSearch")]
-    Task<PagedList<CustomerDto>> GetCustomers([Query] CustomersListRequest request);
+    Task<PagedList<CustomerListItemDto>> GetCustomers([Query] CustomersListRequest request);
 
     [Get("/Customer/search")]
     Task<List<CustomerDto>> Search(string searchText);

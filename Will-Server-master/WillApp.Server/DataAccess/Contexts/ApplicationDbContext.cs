@@ -56,4 +56,5 @@ public sealed class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<ChecklistInstanceItem> ChecklistInstanceItem { get; set; }
     public DbSet<ChecklistItemHistory> ChecklistItemHistory { get; set; }
     public DbSet<ChecklistItemDocument> ChecklistItemDocument { get; set; }
+    public DbSet<CustomerIntakeHistory> CustomerIntakeHistory { get; set; }
 }

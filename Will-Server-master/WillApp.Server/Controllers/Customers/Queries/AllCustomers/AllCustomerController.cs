@@ -14,9 +14,9 @@ namespace WillApp.Server.Controllers.Customers.Queries.AllCustomers;
 [Route(RouteProvider.Customer)]
 public sealed class AllCustomerController : ControllerBase
 {
-    private readonly IDbQuery<CustomerSearchRequest, PaginatedList<CustomerDto>> _getCustomersQuery;
+    private readonly IDbQuery<CustomerSearchRequest, PaginatedList<CustomerListItemDto>> _getCustomersQuery;
 
-    public AllCustomerController(IDbQuery<CustomerSearchRequest, PaginatedList<CustomerDto>> getCustomersQuery)
+    public AllCustomerController(IDbQuery<CustomerSearchRequest, PaginatedList<CustomerListItemDto>> getCustomersQuery)
     {
         _getCustomersQuery = getCustomersQuery;
     }
@@ -34,7 +34,7 @@ public sealed class AllCustomerController : ControllerBase
             request.PageNumber,
             request.QtyPerPage);
 
-        Result<PaginatedList<CustomerDto>> customersPagedResult =
+        Result<PaginatedList<CustomerListItemDto>> customersPagedResult =
             await _getCustomersQuery.GetAsync(customerSearchRequest, cancellationToken);
 
         return customersPagedResult.IsFailure

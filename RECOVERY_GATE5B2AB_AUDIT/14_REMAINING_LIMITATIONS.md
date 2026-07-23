@@ -1,5 +1,33 @@
 # 14 — Remaining Limitations
 
+## Update 2026-07-23 (later) — Six audit findings remediated and live-verified
+
+The user judged the static audit too lenient on six items and asked for either a real fix or a
+live-verified confirmation. All six are done — see `09_DEVIATIONS_FOUND_AND_FIXED.md`'s new
+"Remediated 2026-07-23" section (R1-R7) for full detail. Net effect on this file:
+
+- **DEF1 and DEF2 below are no longer deferred** — both fixed (R1, R2). Removed from the
+  deferred list; kept struck through immediately below for traceability with the rest of this
+  document's history.
+- **New deferred/scoped-out items from this pass**:
+  - The legacy `POST /Customer/Add` API endpoint (`AddCustomerController`) was **not** deleted
+    or blocked server-side — only its only UI caller (the now-retired `CustomerAddPage`) was
+    removed. Nothing else in the client calls it, so it is unreachable in practice, but it
+    still exists and would still work if called directly. Formally retiring the endpoint
+    itself (410 Gone, or deletion) was judged more invasive than what was asked ("retire the
+    page") and is left as a follow-up decision.
+  - The post-submission-edit audit trail (R7) records a **change summary** (which scalar
+    fields changed) rather than full field-level previous/new value pairs — this is one of the
+    two forms the user explicitly said would satisfy the requirement ("Previous and new
+    values, **or** an approved change summary"). Nested records (NextOfKin, Wishes, Spouse,
+    Children) are not included in the diffed field set; only the top-level Customer scalar
+    fields `ApplyRequestToCustomer` can change are covered.
+  - Smoker status (R3) stays tri-state (`bool?`) only in the Will Intake vertical
+    (`Customer.IsSmoker` entity, `WillIntakeCreateRequest`, `WillIntakeResponse`). The legacy
+    `CustomerDto` (add-customer/detail flows) intentionally stays non-nullable `bool`, coerced
+    with `?? false` at the mapping boundary — that flow always sets an explicit value today, so
+    nothing is lost, but it means the tri-state guarantee does not extend to that older path.
+
 ## Update 2026-07-23 — Part K executed; new findings
 
 The runtime gap below has been closed: Part K (`13_COMMANDS_RUN.md` Section B) was actually run
@@ -51,13 +79,10 @@ on the host on 2026-07-23 (see Section C there and the update at the top of
 Recorded here so a future gate can pick them up cleanly. Each has a dedicated entry in
 `09_DEVIATIONS_FOUND_AND_FIXED.md` under "Deferred".
 
-- **DEF1** — Inherited `CustomerDto` PII leak in `AllCustomers` search endpoint. Predates
-  Claude, but violates the "broad customer lists must not include ID numbers, income, donor
-  data, family detail or wishes" rule in the audit prompt. Needs a `CustomerSearchListItemDto`
-  projection.
-- **DEF2** — Old `CustomerAddPage.razor` still hosts the temporary single-Wishes dropdown from
-  Gate 5B1A. Not linked from the primary nav any more, but not deleted either. Requires a
-  product call on whether the demo customer-create flow is retired.
+- ~~**DEF1** — Inherited `CustomerDto` PII leak in `AllCustomers` search endpoint.~~ **Fixed
+  2026-07-23** — see R1 in `09_DEVIATIONS_FOUND_AND_FIXED.md`.
+- ~~**DEF2** — Old `CustomerAddPage.razor` still hosts the temporary single-Wishes dropdown.~~
+  **Fixed 2026-07-23** — see R2 in `09_DEVIATIONS_FOUND_AND_FIXED.md`.
 - **DEF3** — `WillIntakeController` uses `DateTime.Now`; `EstateMatterController` uses
   `DateTime.UtcNow`. Inherited style mismatch. Standardization requires a data migration
   decision to be made cleanly.
@@ -89,7 +114,6 @@ Per audit prompt boundaries — these are correct, not omissions:
 
 ## When to re-audit
 
-- After DEF1 is remediated (PII projection).
 - After the follow-up gate that adds the HTTP-level behavioural tests.
 - After any change that touches the checklist template wording, the status enum, the
   authorization model, or the migration scripts.

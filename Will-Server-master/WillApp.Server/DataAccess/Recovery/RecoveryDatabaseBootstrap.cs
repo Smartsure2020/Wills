@@ -15,6 +15,7 @@ public static class RecoveryDatabaseBootstrap
         await context.Database.EnsureCreatedAsync();
         await ApplyGate5B2AMigrationAsync(context);
         await ApplyGate5B2BMigrationAsync(context);
+        await ApplyGate5B2ABMigrationAsync(context);
         await SeedTechnicalRowsAsync(context, configuration);
         await SeedChecklistTemplateV1Async(context);
 
@@ -87,6 +88,35 @@ public static class RecoveryDatabaseBootstrap
     }
 
     /// <summary>
+    /// Applies the Gate 5B2AB conformance-audit remediation (nullable is_smoker/effective_from,
+    /// the customer_intake_history audit-trail table). Additive/relaxing and idempotent, safe to
+    /// re-run against both a fresh database and an existing one.
+    /// </summary>
+    private static async Task ApplyGate5B2ABMigrationAsync(ApplicationDbContext context)
+    {
+        var scriptPath = Path.Combine(AppContext.BaseDirectory, "DataAccess", "Schema", "Migration_Gate5B2AB.sql");
+
+        if (!File.Exists(scriptPath))
+        {
+            scriptPath = Path.Combine(Directory.GetCurrentDirectory(), "DataAccess", "Schema", "Migration_Gate5B2AB.sql");
+        }
+
+        if (!File.Exists(scriptPath))
+        {
+            return;
+        }
+
+        var script = await File.ReadAllTextAsync(scriptPath);
+
+        if (string.IsNullOrWhiteSpace(script))
+        {
+            return;
+        }
+
+        await context.Database.ExecuteSqlRawAsync(script);
+    }
+
+    /// <summary>
     /// Seeds the approved version-1, 28-step executor checklist template. Guarded on
     /// (code, version) so restarts never duplicate rows; never mutates a template version that
     /// already exists (later corrections require a new version).
@@ -107,7 +137,9 @@ public static class RecoveryDatabaseBootstrap
             Code = ExecutorChecklistTemplateV1Catalog.TemplateCode,
             Version = ExecutorChecklistTemplateV1Catalog.TemplateVersion,
             Title = ExecutorChecklistTemplateV1Catalog.TemplateTitle,
-            EffectiveFrom = DateTime.UtcNow,
+            // Management did not supply an effective date. Do not invent one from the seed
+            // timestamp -- that would falsely imply legal/management approval as of install time.
+            EffectiveFrom = null,
             ApprovalStatus = (int)ChecklistTemplateApprovalStatus.ManagementSupplied,
             DateCreated = DateTime.UtcNow,
             CreatedBy = null

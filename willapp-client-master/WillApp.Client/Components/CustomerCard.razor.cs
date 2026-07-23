@@ -7,5 +7,5 @@ public sealed partial class CustomerCard
 {
     [Inject] public INavigatorService _navigator { get; set; }
 
-    [Parameter] public CustomerDto CustomerData { get; set; }
+    [Parameter] public CustomerListItemDto CustomerData { get; set; }
 }

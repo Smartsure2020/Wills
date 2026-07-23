@@ -1,5 +1,43 @@
 # 10 — Test and Build Results
 
+## Update 2026-07-23 (later) — Six remediation fixes: built, tested, live-verified
+
+See `09_DEVIATIONS_FOUND_AND_FIXED.md` ("Remediated 2026-07-23") for what each fix does. Summary
+of the verification for this pass:
+
+- **Builds**: server 0 errors / 84 warnings (+2 over the prior 82, both the standard EF
+  nullable-navigation `CS8618` pattern on the two new `CustomerIntakeHistory` navigation
+  properties — matches every other history/join entity in this codebase, not a new class of
+  warning). Client 0 errors / 114 warnings (unchanged).
+- **Unit tests**: 139/139 passed (was 129) — 1 existing test updated for the new 31st EF table
+  (`customer_intake_history`), 4 existing tests that asserted internals of the now-retired
+  `CustomerAddPage` replaced with tests asserting the retirement instead, 9 new tests added in
+  `RecoveryGate5B2ABTests.cs` covering all six items.
+- **Migration**: new `Migration_Gate5B2AB.sql` (nullable `is_smoker`/`effective_from`, new
+  `customer_intake_history` table) applied cleanly to the *existing* persistent
+  `willapp-recovery_postgres_app_data` volume with no errors — confirmed via `psql`
+  (`is_nullable = YES` on both columns; new table present with its FK/index).
+- **Live verification against the running stack** (not just source-level tests):
+  1. `GET /api/Customer/AdvancedSearch` → confirmed exactly the 7 approved fields, no PII.
+  2. Other-executor toggle sequence, including a **deliberately adversarial** second request
+     that kept stale name/relationship in the body alongside `OtherExecutorNominated: false` —
+     server nulled both fields anyway.
+  3. `ValidateForReview` on a fully valid draft → `{isValid: true}`, then `Get` showed
+     `intakeStatus: 1` (ReadyForReview) actually persisted.
+  4. Submit → Reopen → post-reopen edit → `GET /api/WillIntake/History` → all three entries
+     present with actor account id, display name, and timestamp.
+  5. `IsSmoker` stayed `null` through create/update/validate-for-review without being coerced.
+- **A bug live verification caught that the unit tests missed**: the first cut of the
+  post-submission-edit history logic checked `customer.SubmittedAt.HasValue`, which
+  `Reopen()` already clears to `null` — so an edit made after reopening silently wrote no
+  history row, even though all 9 new unit tests passed (they only checked the right symbols
+  appeared in the source, not that the runtime path was reachable). Running the actual
+  Submit → Reopen → Edit → History sequence against the live API caught it immediately
+  (2 entries instead of 3). Fixed by keying off history-row existence instead of
+  `SubmittedAt`, rebuilt, retested (139/139 still green), and re-verified live — this is the
+  concrete example of why this pass insisted on live verification over trusting static/unit
+  test coverage alone.
+
 ## Update 2026-07-23 — Part K runbook actually executed
 
 The original audit sandbox had no `dotnet`, `docker`, or `psql`. That gap has since been closed:

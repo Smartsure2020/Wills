@@ -22,7 +22,7 @@ public sealed class WillIntakeResponse
     // Other details
     public int? MartialStatusId { get; set; }
     public string MaritalStatus { get; set; } = "";
-    public bool IsSmoker { get; set; }
+    public bool? IsSmoker { get; set; }
     public string HighestEducation { get; set; } = "";
     public string Occupation { get; set; } = "";
     public decimal MonthlyIncome { get; set; }
@@ -93,4 +93,17 @@ public sealed class CustomerWishesResponse
     public string FuneralMethod { get; set; } = "";
     public bool LivingWill { get; set; }
     public bool Memorial { get; set; }
+}
+
+public sealed class WillIntakeHistoryEntryResponse
+{
+    public long Id { get; set; }
+    public int? PreviousStatus { get; set; }
+    public string? PreviousStatusText { get; set; }
+    public int NewStatus { get; set; }
+    public string NewStatusText { get; set; } = "";
+    public string ActorAccountId { get; set; } = "";
+    public string ActorDisplayName { get; set; } = "";
+    public DateTime OccurredAt { get; set; }
+    public string? ChangeSummary { get; set; }
 }

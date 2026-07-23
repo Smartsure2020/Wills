@@ -11,7 +11,7 @@ using WillApp.Server.Shared.Services;
 
 namespace WillApp.Server.DataAccess.Queries;
 
-public sealed class CustomersPagedQuery : IDbQuery<CustomerSearchRequest, PaginatedList<CustomerDto>>
+public sealed class CustomersPagedQuery : IDbQuery<CustomerSearchRequest, PaginatedList<CustomerListItemDto>>
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
@@ -22,7 +22,7 @@ public sealed class CustomersPagedQuery : IDbQuery<CustomerSearchRequest, Pagina
         _currentUserService = currentUserService;
     }
 
-    public async Task<Result<PaginatedList<CustomerDto>>> GetAsync(CustomerSearchRequest input, CancellationToken cancellationToken)
+    public async Task<Result<PaginatedList<CustomerListItemDto>>> GetAsync(CustomerSearchRequest input, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.AccountId;
 
@@ -39,7 +39,7 @@ public sealed class CustomersPagedQuery : IDbQuery<CustomerSearchRequest, Pagina
             .FilterByWishes(input.wishesId)
             .FilterBySmoker(input.isSmoker)
             .FilterByMinAndMax(input.monthlyIncomeMin, input.monthlyIncomeMax)
-            .MapToCustomerDto()
+            .MapToCustomerListItemDto()
             .ToPaginatedListAsync(input.pageNumber, input.qtyPerPage);
 
         return customerPagedList;

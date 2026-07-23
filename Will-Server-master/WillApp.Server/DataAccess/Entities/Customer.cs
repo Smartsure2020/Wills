@@ -19,7 +19,7 @@ public sealed class Customer
     public string HighestEducation { get; set; } = string.Empty;
     public string Language { get; set; } = string.Empty;
     public decimal MonthlyIncome { get; set; }
-    public bool IsSmoker { get; set; }
+    public bool? IsSmoker { get; set; }
     public bool RegisteredDonor { get; set; }
     public bool WillDonate { get; set; }
     public bool Active { get; set; }

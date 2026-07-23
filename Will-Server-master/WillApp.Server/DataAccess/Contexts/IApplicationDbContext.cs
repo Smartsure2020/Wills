@@ -37,6 +37,7 @@ public interface IApplicationDbContext
     DbSet<ChecklistInstanceItem> ChecklistInstanceItem { get; }
     DbSet<ChecklistItemHistory> ChecklistItemHistory { get; }
     DbSet<ChecklistItemDocument> ChecklistItemDocument { get; }
+    DbSet<CustomerIntakeHistory> CustomerIntakeHistory { get; }
 
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

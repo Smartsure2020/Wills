@@ -18,7 +18,7 @@ public sealed partial class CustomerListPage
 
     CustomersListRequest Request { get; set; } = new();
 
-    PagedList<CustomerDto> CustomerItems { get; set; } = new();
+    PagedList<CustomerListItemDto> CustomerItems { get; set; } = new();
     private bool _hasLoaded;
     private string? _loadError;
 

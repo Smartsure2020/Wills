@@ -74,40 +74,19 @@ public sealed class RecoveryGate5B1A1Tests
     }
 
     [Fact]
-    public void CustomerFormRetainsValuesOnFailureAndPreventsDoubleSubmit()
+    public void LegacyCustomerAddPageIsRetiredAndRedirectsToWillIntakeCreate()
     {
-        var code = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.cs");
-
-        Assert.Contains("IsSubmitting", code);
-        Assert.Contains("if (IsSubmitting)", code);
-        Assert.Contains("SubmitError", code);
-        Assert.Contains("GoToCustomerProfile", code);
-    }
-
-    [Fact]
-    public void CustomerFormShowsSafeErrorMessagesWithoutExceptionText()
-    {
+        // Gate 5B2AB conformance-audit remediation: the legacy single-Wishes-dropdown customer
+        // creation flow is retired -- the route stays registered only as a redirect target so
+        // old links/bookmarks don't 404, and there is exactly one functional customer-creation
+        // workflow (Will Intake).
         var code = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.cs");
         var markup = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor");
 
-        Assert.Contains("SubmitError", code);
-        Assert.Contains("submit-error-banner", markup);
-        Assert.Contains("role=\"alert\"", markup);
-        Assert.DoesNotContain("Exception", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("StackTrace", code);
-        Assert.DoesNotContain("InnerException", code);
-    }
-
-    [Fact]
-    public void CustomerFormDistinguishesBadRequestFromServerError()
-    {
-        var code = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.cs");
-
-        Assert.Contains("HttpStatusCode.BadRequest", code);
-        Assert.Contains("HttpStatusCode.OK", code);
-        Assert.Contains("ToastLevel.Warning", code);
-        Assert.Contains("ToastLevel.Error", code);
-        Assert.Contains("ToastLevel.Success", code);
+        Assert.Contains("@page \"/customer/add\"", markup);
+        Assert.Contains("GoToWillIntakeCreate()", code);
+        Assert.DoesNotContain("IsSubmitting", code);
+        Assert.DoesNotContain("AddCustomer(Request)", code);
     }
 
     [Fact]

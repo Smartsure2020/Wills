@@ -55,6 +55,7 @@ public static class EndpointProvider
         public const string ValidateForReview = nameof(ValidateForReview);
         public const string Submit = nameof(Submit);
         public const string Reopen = nameof(Reopen);
+        public const string History = nameof(History);
     }
 
     public sealed class EstateMatter

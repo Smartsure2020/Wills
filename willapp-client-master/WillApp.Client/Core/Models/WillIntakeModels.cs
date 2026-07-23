@@ -83,7 +83,8 @@ public sealed class WillIntakeCreateRequest
 
     public int? MartialStatusId { get; set; }
 
-    public bool IsSmoker { get; set; }
+    // Null = not answered yet. Must never be treated as Non-Smoker.
+    public bool? IsSmoker { get; set; }
 
     public string HighestEducation { get; set; } = string.Empty;
 
@@ -178,7 +179,7 @@ public sealed class WillIntakeResponse
     public int? MartialStatusId { get; set; }
     public string MaritalStatus { get; set; } = string.Empty;
 
-    public bool IsSmoker { get; set; }
+    public bool? IsSmoker { get; set; }
     public string HighestEducation { get; set; } = string.Empty;
     public string Occupation { get; set; } = string.Empty;
     public decimal MonthlyIncome { get; set; }

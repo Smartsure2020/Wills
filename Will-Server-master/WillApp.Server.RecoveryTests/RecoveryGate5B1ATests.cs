@@ -59,27 +59,12 @@ public sealed class RecoveryGate5B1ATests
     }
 
     [Fact]
-    public void CustomerFormHasAccessibleLookupStatesAndGuardedActions()
+    public void LegacyCustomerAddPageNoLongerHostsItsOwnScopedStyles()
     {
-        var markup = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor");
-        var code = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.cs");
-        var styles = Read("willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.css");
-
-        Assert.Contains("Customer Details", markup);
-        Assert.Contains("Personal Details", markup);
-        Assert.Contains("Other Details", markup);
-        Assert.Contains("Family Members", markup);
-        Assert.Contains("Loading country options", markup);
-        Assert.Contains("No country options configured", code);
-        Assert.Contains("Could not load marital statuses", markup);
-        Assert.Contains("Wishes structure pending management approval", code);
-        Assert.Contains("Family Member @(relationIndex + 1)", markup);
-        Assert.Contains("confirm", code);
-        Assert.Contains("IsSubmitting", code);
-        Assert.Contains("Submit customer", markup);
-        Assert.Contains("color: #172033", styles);
-        Assert.Contains("background: #ffffff", styles);
-        Assert.Contains("outline: 3px solid", styles);
+        // Gate 5B2AB conformance-audit remediation: the legacy customer-creation form (with its
+        // temporary single-Wishes dropdown) was retired; its scoped CSS is orphaned dead weight
+        // and was deleted along with the form markup/code.
+        Assert.False(File.Exists(Path.Combine(RepositoryRoot, "willapp-client-master", "WillApp.Client", "Pages", "CustomerAddPage.razor.css")));
     }
 
     [Fact]

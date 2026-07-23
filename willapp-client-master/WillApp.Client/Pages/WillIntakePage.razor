@@ -182,11 +182,17 @@
                     }
                 </div>
                 <div class="form-field">
-                    <label for="smoker">Smoker</label>
-                    <select id="smoker" class="form-control" value="@(Request.IsSmoker ? "1" : "0")" @onchange="OnSmokerChanged">
-                        <option value="0">Non-smoker</option>
-                        <option value="1">Smoker</option>
-                    </select>
+                    <label>Smoker</label>
+                    <div class="radio-group">
+                        <label class="radio-option @(Request.IsSmoker == true ? "radio-option-selected" : "")">
+                            <input type="radio" name="smoker" checked="@(Request.IsSmoker == true)" @onchange="() => SetSmoker(true)" />
+                            <span>Smoker</span>
+                        </label>
+                        <label class="radio-option @(Request.IsSmoker == false ? "radio-option-selected" : "")">
+                            <input type="radio" name="smoker" checked="@(Request.IsSmoker == false)" @onchange="() => SetSmoker(false)" />
+                            <span>Non-smoker</span>
+                        </label>
+                    </div>
                 </div>
                 <div class="form-field">
                     <label for="education">Highest education</label>

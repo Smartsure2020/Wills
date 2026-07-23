@@ -30,4 +30,5 @@ public static class NpgTable
     public const string ChecklistInstanceItem = "checklist_instance_item";
     public const string ChecklistItemHistory = "checklist_item_history";
     public const string ChecklistItemDocument = "checklist_item_document";
+    public const string CustomerIntakeHistory = "customer_intake_history";
 }

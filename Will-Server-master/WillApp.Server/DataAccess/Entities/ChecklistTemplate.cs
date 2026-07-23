@@ -8,7 +8,9 @@ public sealed class ChecklistTemplate
     public string Code { get; set; } = string.Empty;
     public int Version { get; set; }
     public string Title { get; set; } = string.Empty;
-    public DateTime EffectiveFrom { get; set; }
+    // Null until management supplies an actual effective date. Never invent one (e.g. from the
+    // seed timestamp) — that would falsely imply legal/management approval as of that date.
+    public DateTime? EffectiveFrom { get; set; }
     public DateTime? RetiredAt { get; set; }
     public int ApprovalStatus { get; set; }
     public DateTime DateCreated { get; set; }

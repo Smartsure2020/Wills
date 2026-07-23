@@ -57,7 +57,7 @@
                 <h3>Other Details</h3>
                 <dl class="detail-grid">
                     <dt>Marital status</dt><dd>@(string.IsNullOrWhiteSpace(Intake.MaritalStatus) ? "—" : Intake.MaritalStatus)</dd>
-                    <dt>Smoker</dt><dd>@(Intake.IsSmoker ? "Yes" : "No")</dd>
+                    <dt>Smoker</dt><dd>@(Intake.IsSmoker == true ? "Yes" : Intake.IsSmoker == false ? "No" : "Not answered")</dd>
                     <dt>Highest education</dt><dd>@(string.IsNullOrWhiteSpace(Intake.HighestEducation) ? "—" : Intake.HighestEducation)</dd>
                     <dt>Occupation</dt><dd>@(string.IsNullOrWhiteSpace(Intake.Occupation) ? "—" : Intake.Occupation)</dd>
                     <dt>Monthly income</dt><dd>@(Intake.MonthlyIncome > 0 ? Intake.MonthlyIncome.ToString("N2") : "—")</dd>

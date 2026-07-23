@@ -327,7 +327,7 @@ public sealed partial class WillIntakePage
 
     // ---- Smoker ----
 
-    private void OnSmokerChanged(ChangeEventArgs args) => Request.IsSmoker = args.Value?.ToString() == "1";
+    private void SetSmoker(bool value) => Request.IsSmoker = value;
 
     // ---- Wishes ----
 

@@ -17,7 +17,9 @@ public sealed class WillIntakeCreateRequest
 
     // Other
     public int? MartialStatusId { get; set; }
-    public bool IsSmoker { get; set; }
+
+    // Null = not answered yet. Must never be inferred as Non-Smoker.
+    public bool? IsSmoker { get; set; }
     public string HighestEducation { get; set; } = "";
     public string Occupation { get; set; } = "";
     public decimal MonthlyIncome { get; set; }

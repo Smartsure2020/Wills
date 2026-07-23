@@ -194,6 +194,17 @@ public sealed class WillIntakeController : ControllerBase
 
         try
         {
+            // Post-submission edits (a reopened intake being edited again) need an audit trail,
+            // not just a bumped UpdatedAt -- capture what will change before it's overwritten.
+            // Note: customer.SubmittedAt is NOT a reliable signal here -- Reopen() clears it back
+            // to null, so by the time an edit after a reopen reaches this action, SubmittedAt is
+            // already null again. Whether this record has ever been submitted has to be answered
+            // from the append-only history instead, since that's never cleared.
+            var hasEverBeenSubmitted = await _context.CustomerIntakeHistory
+                .AnyAsync(h => h.CustomerId == customer.Id, cancellationToken);
+            var beforeSnapshot = hasEverBeenSubmitted ? CaptureIntakeSnapshot(customer) : null;
+            var previousStatus = customer.IntakeStatus;
+
             ApplyRequestToCustomer(customer, request);
             customer.MartialStatusId = request.MartialStatusId ?? customer.MartialStatusId;
             customer.IntakeStatus = IntakeStatusDraft;
@@ -201,6 +212,22 @@ public sealed class WillIntakeController : ControllerBase
             customer.RowVersion += 1;
 
             await ReplaceChildRecordsAsync(customer.Id, request, accountId, cancellationToken);
+
+            if (beforeSnapshot is not null)
+            {
+                var changedFields = DiffIntakeSnapshot(beforeSnapshot, customer);
+                _context.CustomerIntakeHistory.Add(new CustomerIntakeHistory
+                {
+                    CustomerId = customer.Id,
+                    PreviousStatus = previousStatus,
+                    NewStatus = customer.IntakeStatus,
+                    ActorAccountId = accountId,
+                    OccurredAt = DateTime.Now,
+                    ChangeSummary = changedFields.Count == 0
+                        ? "Post-submission edit saved with no field changes detected."
+                        : $"Fields changed: {string.Join(", ", changedFields)}."
+                });
+            }
 
             await _context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
@@ -277,11 +304,23 @@ public sealed class WillIntakeController : ControllerBase
 
         try
         {
+            var previousStatus = customer.IntakeStatus;
+
             customer.IntakeStatus = IntakeStatusSubmitted;
             customer.SubmittedAt = DateTime.Now;
             customer.SubmittedBy = accountId;
             customer.UpdatedAt = DateTime.Now;
             customer.RowVersion += 1;
+
+            _context.CustomerIntakeHistory.Add(new CustomerIntakeHistory
+            {
+                CustomerId = customer.Id,
+                PreviousStatus = previousStatus,
+                NewStatus = IntakeStatusSubmitted,
+                ActorAccountId = accountId,
+                OccurredAt = customer.SubmittedAt.Value,
+                ChangeSummary = "Submitted."
+            });
 
             await _context.SaveChangesAsync(cancellationToken);
 
@@ -313,15 +352,67 @@ public sealed class WillIntakeController : ControllerBase
             return ApiResponseHandler.BadRequest("Only submitted will intakes can be reopened.");
         }
 
+        var accountId = _currentUserService.AccountId;
+        if (string.IsNullOrWhiteSpace(accountId))
+        {
+            return Unauthorized();
+        }
+
+        var previousStatus = customer.IntakeStatus;
+
         customer.IntakeStatus = IntakeStatusDraft;
         customer.SubmittedAt = null;
         customer.SubmittedBy = null;
         customer.UpdatedAt = DateTime.Now;
         customer.RowVersion += 1;
 
+        _context.CustomerIntakeHistory.Add(new CustomerIntakeHistory
+        {
+            CustomerId = customer.Id,
+            PreviousStatus = previousStatus,
+            NewStatus = IntakeStatusDraft,
+            ActorAccountId = accountId,
+            OccurredAt = DateTime.Now,
+            ChangeSummary = "Reopened for editing."
+        });
+
         await _context.SaveChangesAsync(cancellationToken);
 
         return Ok(customer.RowVersion);
+    }
+
+    [HttpGet(EndpointProvider.WillIntake.History)]
+    public async Task<IActionResult> History(int intakeId, CancellationToken cancellationToken)
+    {
+        if (!await _recordAuthorization.CanAccessCustomerAsync(intakeId, cancellationToken))
+        {
+            return Forbid();
+        }
+
+        var history = await _context.CustomerIntakeHistory
+            .Where(h => h.CustomerId == intakeId)
+            .OrderByDescending(h => h.OccurredAt)
+            .ToListAsync(cancellationToken);
+
+        var accountIds = history.Select(h => h.ActorAccountId).Distinct().ToList();
+        var accountNames = await _context.Account
+            .Where(a => accountIds.Contains(a.Id))
+            .ToDictionaryAsync(a => a.Id, a => $"{a.FirstName} {a.LastName}".Trim(), cancellationToken);
+
+        var results = history.Select(h => new WillIntakeHistoryEntryResponse
+        {
+            Id = h.Id,
+            PreviousStatus = h.PreviousStatus,
+            PreviousStatusText = h.PreviousStatus is null ? null : ((IntakeStatus)h.PreviousStatus.Value).ToString(),
+            NewStatus = h.NewStatus,
+            NewStatusText = ((IntakeStatus)h.NewStatus).ToString(),
+            ActorAccountId = h.ActorAccountId,
+            ActorDisplayName = accountNames.GetValueOrDefault(h.ActorAccountId, h.ActorAccountId),
+            OccurredAt = h.OccurredAt,
+            ChangeSummary = h.ChangeSummary
+        }).ToList();
+
+        return Ok(results);
     }
 
     private async Task<(bool IsValid, string Error)> LookupsAreValidAsync(WillIntakeCreateRequest request, CancellationToken cancellationToken)
@@ -337,6 +428,63 @@ public sealed class WillIntakeController : ControllerBase
         }
 
         return (true, string.Empty);
+    }
+
+    // Scalar-field snapshot used to build a change summary for post-submission edits. Deliberately
+    // covers the fields ApplyRequestToCustomer can change, not the nested NextOfKin/Wishes/Spouse/
+    // Children records -- a named change summary is an approved alternative to a full field-level
+    // previous/new value audit trail.
+    private sealed record IntakeFieldSnapshot(
+        string Title, string Initial, string FirstName, string LastName, string MaidenName,
+        string IDNumber, string ContactNumber, string Email, int? CountryId, DateTime DateOfBirth,
+        string Language, int? MartialStatusId, bool? IsSmoker, string HighestEducation,
+        string Occupation, decimal MonthlyIncome, bool? RegisteredDonor, bool? WillDonate,
+        bool? ElevateExecutorNominated, bool? OtherExecutorNominated, string? OtherExecutorName,
+        string? OtherExecutorRelationship);
+
+    private static IntakeFieldSnapshot CaptureIntakeSnapshot(Customer customer) => new(
+        customer.Title, customer.Initial, customer.FirstName, customer.LastName, customer.MaidenName,
+        customer.IDNumber, customer.ContactNumber, customer.Email, customer.CountryId, customer.DateOfBirth,
+        customer.Language, customer.MartialStatusId, customer.IsSmoker, customer.HighestEducation,
+        customer.Occupation, customer.MonthlyIncome, customer.RegisteredDonor, customer.WillDonate,
+        customer.ElevateExecutorNominated, customer.OtherExecutorNominated, customer.OtherExecutorName,
+        customer.OtherExecutorRelationship);
+
+    private static List<string> DiffIntakeSnapshot(IntakeFieldSnapshot before, Customer after)
+    {
+        var changed = new List<string>();
+        void Check(string label, object? beforeValue, object? afterValue)
+        {
+            if (!Equals(beforeValue, afterValue))
+            {
+                changed.Add(label);
+            }
+        }
+
+        Check(nameof(Customer.Title), before.Title, after.Title);
+        Check(nameof(Customer.Initial), before.Initial, after.Initial);
+        Check(nameof(Customer.FirstName), before.FirstName, after.FirstName);
+        Check(nameof(Customer.LastName), before.LastName, after.LastName);
+        Check(nameof(Customer.MaidenName), before.MaidenName, after.MaidenName);
+        Check(nameof(Customer.IDNumber), before.IDNumber, after.IDNumber);
+        Check(nameof(Customer.ContactNumber), before.ContactNumber, after.ContactNumber);
+        Check(nameof(Customer.Email), before.Email, after.Email);
+        Check(nameof(Customer.CountryId), before.CountryId, after.CountryId);
+        Check(nameof(Customer.DateOfBirth), before.DateOfBirth, after.DateOfBirth);
+        Check(nameof(Customer.Language), before.Language, after.Language);
+        Check(nameof(Customer.MartialStatusId), before.MartialStatusId, after.MartialStatusId);
+        Check(nameof(Customer.IsSmoker), before.IsSmoker, after.IsSmoker);
+        Check(nameof(Customer.HighestEducation), before.HighestEducation, after.HighestEducation);
+        Check(nameof(Customer.Occupation), before.Occupation, after.Occupation);
+        Check(nameof(Customer.MonthlyIncome), before.MonthlyIncome, after.MonthlyIncome);
+        Check(nameof(Customer.RegisteredDonor), before.RegisteredDonor, after.RegisteredDonor);
+        Check(nameof(Customer.WillDonate), before.WillDonate, after.WillDonate);
+        Check(nameof(Customer.ElevateExecutorNominated), before.ElevateExecutorNominated, after.ElevateExecutorNominated);
+        Check(nameof(Customer.OtherExecutorNominated), before.OtherExecutorNominated, after.OtherExecutorNominated);
+        Check(nameof(Customer.OtherExecutorName), before.OtherExecutorName, after.OtherExecutorName);
+        Check(nameof(Customer.OtherExecutorRelationship), before.OtherExecutorRelationship, after.OtherExecutorRelationship);
+
+        return changed;
     }
 
     private static void ApplyRequestToCustomer(Customer customer, WillIntakeCreateRequest request)
@@ -360,8 +508,21 @@ public sealed class WillIntakeController : ControllerBase
         customer.WillDonate = request.WillDonate ?? customer.WillDonate;
         customer.ElevateExecutorNominated = request.ElevateExecutorNominated;
         customer.OtherExecutorNominated = request.OtherExecutorNominated;
-        customer.OtherExecutorName = request.OtherExecutorName;
-        customer.OtherExecutorRelationship = request.OtherExecutorRelationship;
+
+        // Authoritative on the server: never persist stale name/relationship once the "other
+        // executor" nomination is anything but Yes, regardless of what the request body carries.
+        // A well-behaved client already clears these before sending, but the server must not
+        // depend on that -- a permissive validator alone is not enough to prevent stale data.
+        if (request.OtherExecutorNominated == true)
+        {
+            customer.OtherExecutorName = request.OtherExecutorName;
+            customer.OtherExecutorRelationship = request.OtherExecutorRelationship;
+        }
+        else
+        {
+            customer.OtherExecutorName = null;
+            customer.OtherExecutorRelationship = null;
+        }
     }
 
     private async Task UpsertChildRecordsAsync(int customerId, WillIntakeCreateRequest request, string accountId, CancellationToken cancellationToken)

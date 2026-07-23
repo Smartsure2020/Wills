@@ -188,6 +188,16 @@ public static class NpgColumn
         public const string CorrelationId = "correlation_id";
     }
 
+    public sealed class CustomerIntakeHistory
+    {
+        public const string CustomerId = "customer_id";
+        public const string PreviousStatus = "previous_status";
+        public const string NewStatus = "new_status";
+        public const string ActorAccountId = "actor_account_id";
+        public const string OccurredAt = "occurred_at";
+        public const string ChangeSummary = "change_summary";
+    }
+
     public sealed class Flow
     {
         public const string ClientRequestId = "client_request_id";
