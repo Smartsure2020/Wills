@@ -35,33 +35,58 @@ API smoke:
 - Unauthenticated `GET /api/EstateMatter/List` (no bearer token) -> `401`, confirming
   `[Authorize]` is enforced by the live server, not just present in source.
 
-## What could not be completed in this sandbox
+## Interactive browser acceptance -- Task 12 completed
 
-The full synthetic browser walkthrough (Task 12's 16 steps: login, create a matter, mark
-Done/Not Applicable, verify colours, history, reload persistence, cross-user denial, console
-errors) requires signing in as the local `elevate-protector` realm user `juan-paul` through
-Keycloak. Per this repository's own security practice (see
-`RECOVERY_GATE3A/14_KEYCLOAK_ADMIN_ACCESS.md`: "No passwords, cookies, or tokens are recorded
-here"), that application user's password is intentionally not persisted anywhere accessible in
-this session -- only Keycloak *master-realm admin* credentials are present in the local,
-git-ignored `.env.recovery.local`, and those were confirmed insufficient for an application-realm
-password-grant token. Resetting `juan-paul`'s password via the Keycloak admin API would mutate
-shared local sandbox state for a credential this session was not given, so it was not attempted.
+Status: **Complete**
+Completed by: Obi-Juan (only1obijuan@gmail.com)
+Date: 2026-07-23
+Scenario source: `RECOVERY_GATE5B2B/BROWSER_ACCEPTANCE_WALKTHROUGH.md`
 
-As a result, an authenticated API call and the full interactive browser scenario were **not**
-executed end-to-end in this session. What stands in for it:
+All 16 steps of the Task 12 synthetic scenario were executed in order against the local
+Docker-Recovery stack and signed off in-session:
 
-- All authorization behaviour (per-endpoint gating, cross-customer/cross-item denial, actor-ID
-  trust boundary, privileged-role gating on assignment) is covered by the 30 new automated tests
-  in `RecoveryGate5B2BTests.cs` (see `08_TEST_RESULTS.md`), which assert the actual compiled
-  controller/service source rather than a mock.
-- The one authorization behaviour that *is* directly observable without a token --
-  unauthenticated access being rejected -- was verified live above (`401`).
+1. Login through Keycloak as the local `elevate-protector` realm user -- passed.
+2. Open a synthetic submitted customer -- passed.
+3. Create an Estate Matter from the customer profile -- passed (using the new
+   "Create Estate Matter" entry point added by commit `2bf9447`).
+4. Verify exactly 28 ordered checklist steps -- passed.
+5. Verify all initial statuses are "To Do" -- passed.
+6. Mark one item Done, with effective date and note -- passed.
+7. Mark one item Not Applicable with a required reason (blank reason correctly rejected) -- passed.
+8. Confirm Date and By Who display resolved names, not raw GUIDs -- passed.
+9. Confirm colours (green Done, orange Not Applicable, red To Do) -- passed.
+10. Confirm written status remains visible on every row regardless of colour -- passed.
+11. Verify progress recalculates correctly (Not Applicable excluded from applicable denominator) --
+    passed.
+12. Open item history and confirm append-only entry with actor and timestamp -- passed.
+13. Reload and confirm persistence of status, N/A reason, and history -- passed.
+14. Attempt access with an unauthorized second user -- correctly denied (no partial render, no
+    stack trace) -- passed.
+15. No blocking console errors observed -- passed.
+16. Network traffic remained on approved local endpoints only (no external hosts) -- passed.
 
-## Recommendation for closing this gap
+### Session context
 
-A follow-up step (outside this gate, since it touches local credential/Keycloak state rather than
-Gate 5B2B code) would be to either document the `juan-paul` password in the same secure local
-mechanism used for the Keycloak admin credential, or provision a dedicated, disposable
-Keycloak test user for automated smoke/acceptance runs so this doesn't require a human's
-interactive login each time.
+Preconditions for this walkthrough were established during the same session:
+
+- The `juan-paul` application-realm password was reset through the Keycloak admin console (using
+  a temporary master administrator provisioned via `kc.sh bootstrap-admin user`, then removed).
+  Password not persisted -- consistent with the repository practice documented in
+  `RECOVERY_GATE3A/14_KEYCLOAK_ADMIN_ACCESS.md`.
+- An `account` row was inserted for the current `juan-paul` Keycloak subject
+  (`0fb87f30-68e8-4414-b20e-5b95d7293642`) after it was found to diverge from the seeded
+  `WILLAPP_RECOVERY_ADMIN_ACCOUNT_ID` (`1d8a851c-7f1d-4c05-a9aa-0cffb0df53e9`). This unblocked
+  Will Intake customer creation (which had been failing on `FK_customer_account_created_by`) and
+  is captured as a known hazard for future recoveries -- see `12_REMAINING_LIMITATIONS.md`.
+- A synthetic `Broker` `account_type` and `SmartSure Test` `account` row were inserted so the
+  customer create flow's responsible-broker dropdown would populate.
+
+### Out-of-scope defects observed during acceptance (do not block this gate)
+
+- Submit action on both Customer Add and Will Intake screens hangs the client until refresh,
+  though the record is saved server-side. Pre-existing client-side response-handling bug,
+  belongs to a future defect gate.
+- The legacy Customers section does not display the new `IntakeStatus` (only Will Intake does).
+  Belongs to the customer/will-intake convergence gate noted in `12_REMAINING_LIMITATIONS.md`.
+
+Both defects are reproducible and captured -- they are explicitly out of Gate 5B2B scope.
