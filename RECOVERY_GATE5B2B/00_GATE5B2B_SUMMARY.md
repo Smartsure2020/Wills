@@ -1,5 +1,11 @@
 # Gate 5B2B -- Summary
 
+> **Formally closed under Gate 5B2AB.2** — see `../RECOVERY_GATE5B2AB2/00_FINAL_CLOSURE_SUMMARY.md`.
+> This document describes the gate as originally implemented; it is not rewritten to reflect later
+> fixes. Notably, the version-1 template wording issue described in the Gate 5B2AB audit
+> (`../RECOVERY_GATE5B2AB_AUDIT/14_REMAINING_LIMITATIONS.md`) was resolved by adding a version 2,
+> not by editing version 1 — see `../RECOVERY_GATE5B2AB2/01_TEMPLATE_VERSION_2.md`.
+
 ## Scope
 
 Implements a separate **Estate Matter** record per Customer and a versioned, auditable

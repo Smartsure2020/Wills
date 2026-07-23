@@ -40,7 +40,8 @@ API smoke:
 Status: **Complete**
 Completed by: Obi-Juan (only1obijuan@gmail.com)
 Date: 2026-07-23
-Scenario source: `RECOVERY_GATE5B2B/BROWSER_ACCEPTANCE_WALKTHROUGH.md`
+Scenario source: `RECOVERY_GATE5B2B/archive/BROWSER_ACCEPTANCE_WALKTHROUGH.md` (archived here under
+Gate 5B2AB.2; path at the time of this sign-off was `RECOVERY_GATE5B2B/BROWSER_ACCEPTANCE_WALKTHROUGH.md`)
 
 All 16 steps of the Task 12 synthetic scenario were executed in order against the local
 Docker-Recovery stack and signed off in-session:

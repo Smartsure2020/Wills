@@ -18,6 +18,7 @@ public static class RecoveryDatabaseBootstrap
         await ApplyGate5B2ABMigrationAsync(context);
         await SeedTechnicalRowsAsync(context, configuration);
         await SeedChecklistTemplateV1Async(context);
+        await SeedChecklistTemplateV2Async(context);
 
         if (environment.IsEnvironment("Recovery") && RecoveryDemoLookupCatalog.IsEnabled(configuration))
         {
@@ -163,6 +164,73 @@ public static class RecoveryDatabaseBootstrap
         }
 
         await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Gate 5B2AB.2: seeds the corrected version-2, 28-step executor checklist template and
+    /// retires version 1 so new Estate Matters stop selecting it. Guarded on (code, version), so
+    /// restarts never duplicate rows. Never mutates version 1's template or item rows -- at least
+    /// one Estate Matter is expected to already reference it, and ChecklistTemplateGuard treats
+    /// any instantiated template as immutable. Existing ChecklistInstance rows keep pointing at
+    /// version 1's TemplateId and are completely unaffected by this method.
+    /// </summary>
+    private static async Task SeedChecklistTemplateV2Async(ApplicationDbContext context)
+    {
+        var existingV2 = await context.ChecklistTemplate.FirstOrDefaultAsync(t =>
+            t.Code == ExecutorChecklistTemplateV2Catalog.TemplateCode
+            && t.Version == ExecutorChecklistTemplateV2Catalog.TemplateVersion);
+
+        if (existingV2 is not null)
+        {
+            return;
+        }
+
+        var template = new ChecklistTemplate
+        {
+            Code = ExecutorChecklistTemplateV2Catalog.TemplateCode,
+            Version = ExecutorChecklistTemplateV2Catalog.TemplateVersion,
+            Title = ExecutorChecklistTemplateV2Catalog.TemplateTitle,
+            // Management did not supply an effective date. Do not invent one from the seed
+            // timestamp -- that would falsely imply legal/management approval as of install time.
+            EffectiveFrom = null,
+            ApprovalStatus = (int)ChecklistTemplateApprovalStatus.ManagementSupplied,
+            DateCreated = DateTime.UtcNow,
+            CreatedBy = null
+        };
+
+        context.ChecklistTemplate.Add(template);
+        await context.SaveChangesAsync();
+
+        foreach (var step in ExecutorChecklistTemplateV2Catalog.Steps)
+        {
+            context.ChecklistTemplateItem.Add(new ChecklistTemplateItem
+            {
+                TemplateId = template.Id,
+                SequenceNumber = step.SequenceNumber,
+                ActionVerb = step.ActionVerb,
+                Title = step.Title,
+                Note = step.Note,
+                LegalReviewStatus = (int)ChecklistLegalReviewStatus.ManagementSuppliedUnverified,
+                Active = true
+            });
+        }
+
+        await context.SaveChangesAsync();
+
+        // Retire version 1 only now that version 2 exists to replace it, and only on this
+        // first-ever creation of version 2 (the early return above makes this idempotent).
+        // EstateMatterController.Create already selects the highest-Version, non-retired
+        // template, so this is what makes new Estate Matters pick version 2 -- it does not
+        // touch version 1's template_item rows, so existing checklist instances are unaffected.
+        var v1Template = await context.ChecklistTemplate.FirstOrDefaultAsync(t =>
+            t.Code == ExecutorChecklistTemplateV1Catalog.TemplateCode
+            && t.Version == ExecutorChecklistTemplateV1Catalog.TemplateVersion);
+
+        if (v1Template is not null && v1Template.RetiredAt is null)
+        {
+            v1Template.RetiredAt = DateTime.UtcNow;
+            await context.SaveChangesAsync();
+        }
     }
 
     private static async Task SeedTechnicalRowsAsync(ApplicationDbContext context, IConfiguration configuration)

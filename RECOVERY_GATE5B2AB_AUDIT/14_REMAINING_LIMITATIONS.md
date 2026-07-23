@@ -45,6 +45,14 @@ on the host on 2026-07-23 (see Section C there and the update at the top of
   Deliberately **not fixed automatically** in this pass, since wiping that volume would also
   discard other local test data already in it (e.g. the pre-existing `smartsure.test@example.local`
   account) that this session didn't create and has no authority to discard unasked.
+
+  **Closed in Gate 5B2AB.2** (`RECOVERY_GATE5B2AB2/01_TEMPLATE_VERSION_2.md` and
+  `02_VERSION_1_PRESERVATION.md`) without wiping the volume: a new template version 2 was seeded
+  with the corrected wording and version 1 was marked retired so new Estate Matters stop selecting
+  it, while version 1's rows (including this stale note) remain exactly as they were — by design,
+  since version 1 is already referenced by existing Estate Matters and is immutable once
+  instantiated. The stale text on version 1 itself is permanent, not fixed; see
+  `RECOVERY_GATE5B2AB2/11_REMAINING_LIMITATIONS.md` item 2.
 - **The Part K runbook itself had more wrong than the four issues it was corrected for.**
   Beyond the env-file/demo-lookups-var/ports/worktree corrections, actually running it surfaced:
   the connection-string variable is `WILLAPP_DB_CONNECTION`, not `WILLAPP_APP_DB_CONNECTION`

@@ -89,3 +89,14 @@ notes only.
 - Full deviation inventory: `09_DEVIATIONS_FOUND_AND_FIXED.md`.
 - What still needs to be executed on the host: `13_COMMANDS_RUN.md`.
 - What is deliberately not solved by this audit: `14_REMAINING_LIMITATIONS.md`.
+
+## Formal closure
+
+Gate 5B2A and Gate 5B2B are formally closed under **Gate 5B2AB.2**
+(`RECOVERY_GATE5B2AB2/00_FINAL_CLOSURE_SUMMARY.md`), which resolved the stale live checklist-
+template wording noted in `14_REMAINING_LIMITATIONS.md` via a new template version rather than an
+in-place edit, completed the intake-history lifecycle, and ran the runtime verification this audit
+could only script (`13_COMMANDS_RUN.md` Section B.11) rather than fully execute. This does not
+retroactively change any finding above — the limitations this audit identified were real at the
+time and are recorded as such; see `RECOVERY_GATE5B2AB2/11_REMAINING_LIMITATIONS.md` for what
+still remains open after closure (notably, the interactive browser walkthrough).

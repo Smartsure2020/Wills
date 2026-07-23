@@ -85,6 +85,16 @@ public sealed class WillIntakeController : ControllerBase
 
             await UpsertChildRecordsAsync(customer.Id, request, accountId, cancellationToken);
 
+            _context.CustomerIntakeHistory.Add(new CustomerIntakeHistory
+            {
+                CustomerId = customer.Id,
+                PreviousStatus = null,
+                NewStatus = IntakeStatusDraft,
+                ActorAccountId = accountId,
+                OccurredAt = customer.DateCreated,
+                ChangeSummary = "Draft created."
+            });
+
             await _context.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
 
@@ -199,9 +209,12 @@ public sealed class WillIntakeController : ControllerBase
             // Note: customer.SubmittedAt is NOT a reliable signal here -- Reopen() clears it back
             // to null, so by the time an edit after a reopen reaches this action, SubmittedAt is
             // already null again. Whether this record has ever been submitted has to be answered
-            // from the append-only history instead, since that's never cleared.
+            // from the append-only history instead, since that's never cleared. Must filter on
+            // NewStatus == IntakeStatusSubmitted specifically, not just "any history row exists"
+            // -- CreateDraft now also writes a DraftCreated row, so a bare AnyAsync(CustomerId)
+            // would treat every pre-submission edit as a post-submission one.
             var hasEverBeenSubmitted = await _context.CustomerIntakeHistory
-                .AnyAsync(h => h.CustomerId == customer.Id, cancellationToken);
+                .AnyAsync(h => h.CustomerId == customer.Id && h.NewStatus == IntakeStatusSubmitted, cancellationToken);
             var beforeSnapshot = hasEverBeenSubmitted ? CaptureIntakeSnapshot(customer) : null;
             var previousStatus = customer.IntakeStatus;
 
@@ -261,8 +274,27 @@ public sealed class WillIntakeController : ControllerBase
 
         if (errors.Count == 0 && customer.IntakeStatus == IntakeStatusDraft)
         {
+            var accountId = _currentUserService.AccountId;
+            if (string.IsNullOrWhiteSpace(accountId))
+            {
+                return Unauthorized();
+            }
+
+            var previousStatus = customer.IntakeStatus;
+
             customer.IntakeStatus = IntakeStatusReadyForReview;
             customer.UpdatedAt = DateTime.Now;
+
+            _context.CustomerIntakeHistory.Add(new CustomerIntakeHistory
+            {
+                CustomerId = customer.Id,
+                PreviousStatus = previousStatus,
+                NewStatus = IntakeStatusReadyForReview,
+                ActorAccountId = accountId,
+                OccurredAt = customer.UpdatedAt.Value,
+                ChangeSummary = "Moved to Ready for Review."
+            });
+
             await _context.SaveChangesAsync(cancellationToken);
         }
 
@@ -306,6 +338,12 @@ public sealed class WillIntakeController : ControllerBase
         {
             var previousStatus = customer.IntakeStatus;
 
+            // Distinguish the first submission from a resubmission (Submit called again after a
+            // Reopen) in the append-only history, per the Gate 5B2AB.2 intake-history lifecycle
+            // requirement -- both write a new row here regardless, this only changes the label.
+            var hasBeenSubmittedBefore = await _context.CustomerIntakeHistory
+                .AnyAsync(h => h.CustomerId == customer.Id && h.NewStatus == IntakeStatusSubmitted, cancellationToken);
+
             customer.IntakeStatus = IntakeStatusSubmitted;
             customer.SubmittedAt = DateTime.Now;
             customer.SubmittedBy = accountId;
@@ -319,7 +357,7 @@ public sealed class WillIntakeController : ControllerBase
                 NewStatus = IntakeStatusSubmitted,
                 ActorAccountId = accountId,
                 OccurredAt = customer.SubmittedAt.Value,
-                ChangeSummary = "Submitted."
+                ChangeSummary = hasBeenSubmittedBefore ? "Resubmitted." : "Submitted."
             });
 
             await _context.SaveChangesAsync(cancellationToken);
