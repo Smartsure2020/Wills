@@ -544,5 +544,9 @@ public sealed class EstateMatterController : ControllerBase
     }
 
     private static string StatusText(EstateMatterStatus status) => status.ToString();
-    private static string StatusText(ChecklistItemStatus status) => status.ToString();
+    // Use the approved display labels ("Not Applicable", "To Do", "Done") rather than the raw
+    // enum names ("NotApplicable", "ToDo"). The client currently maps status independently, but
+    // any consumer of the API response body (history endpoint, list endpoint, audit consumers)
+    // must never see the raw enum name.
+    private static string StatusText(ChecklistItemStatus status) => ChecklistItemStatusText.For(status);
 }

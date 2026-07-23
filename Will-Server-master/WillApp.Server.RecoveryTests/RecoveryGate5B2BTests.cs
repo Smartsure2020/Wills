@@ -565,6 +565,55 @@ public sealed class RecoveryGate5B2BTests
         Assert.Contains("EndpointProvider.WillIntake.Reopen", controller);
     }
 
+    // ------------------------------------------------------------------
+    // Gate 5B2AB conformance audit fixes (2026-07-23)
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void ChecklistItemStatusTextMapsEnumNamesToApprovedDisplayLabels()
+    {
+        // The approved management wording is "Not Applicable" / "To Do" / "Done" -- the raw
+        // enum ToString() values ("NotApplicable" / "ToDo") must never surface to users.
+        Assert.Equal("To Do", ChecklistItemStatusText.For(ChecklistItemStatus.ToDo));
+        Assert.Equal("Done", ChecklistItemStatusText.For(ChecklistItemStatus.Done));
+        Assert.Equal("Not Applicable", ChecklistItemStatusText.For(ChecklistItemStatus.NotApplicable));
+
+        Assert.Equal("To Do", ChecklistItemStatusText.For(0));
+        Assert.Equal("Done", ChecklistItemStatusText.For(1));
+        Assert.Equal("Not Applicable", ChecklistItemStatusText.For(2));
+    }
+
+    [Fact]
+    public void ChecklistTemplateGuardClassExistsBesideTheDocumentedPromise()
+    {
+        // The entity comment on ChecklistTemplate promises a ChecklistTemplateGuard. Verify the
+        // implementation actually exists (was previously absent -- 2026-07-23 audit finding).
+        var guardPath = Path.Combine(RepositoryRoot, "Will-Server-master", "WillApp.Server", "DataAccess", "Recovery", "ChecklistTemplateGuard.cs");
+        Assert.True(File.Exists(guardPath), "ChecklistTemplateGuard.cs is missing but is referenced by ChecklistTemplate.cs.");
+
+        var guard = File.ReadAllText(guardPath);
+        Assert.Contains("HasBeenInstantiatedAsync", guard);
+        Assert.Contains("ThrowIfInstantiatedAsync", guard);
+    }
+
+    [Theory]
+    [InlineData(5, "In the deceased's name")]
+    [InlineData(16, "Section 29 advert in the local newspaper and Government Gazette; potential creditors register claims; management-supplied waiting period of 30 days")]
+    [InlineData(17, "Criminal-record or related check, as described in the management workbook")]
+    [InlineData(18, "Firearm-register or related check, as described in the management workbook")]
+    [InlineData(21, "Complete list of all assets, liabilities and beneficiaries")]
+    [InlineData(22, "Master gives permission for the account to be advertised; management-supplied waiting period of 15 days")]
+    [InlineData(23, "Section 35 advert in the local newspaper and Government Gazette; lie open for inspection at the Magistrate's Court for management-supplied period of 21 days")]
+    [InlineData(28, "Master issues a filing slip and discharge certificate")]
+    public void ChecklistTemplateSeedNotesMatchApprovedPromptWording(int sequence, string expectedNote)
+    {
+        // The seed notes must match the wording confirmed in the Gate 5B2AB conformance audit
+        // prompt (source-of-truth priority 1). Previously the seed used slightly different
+        // phrasing which drifted from both the workbook and the audit prompt.
+        var step = ExecutorChecklistTemplateV1Catalog.Steps.Single(s => s.SequenceNumber == sequence);
+        Assert.Equal(expectedNote, step.Note);
+    }
+
     private static string Read(params string[] path)
         => File.ReadAllText(Path.Combine([RepositoryRoot, .. path]));
 }

@@ -68,3 +68,18 @@ tmp/
 temp/
 uploads/
 App_Data/uploads/
+
+# Local agent state
+.claude/
+.agents/
+.codex/
+
+# Management workbooks (must remain outside version control)
+# See RECOVERY_GATE5B2AB_AUDIT/00_EXECUTIVE_SUMMARY.md for the canonical
+# external location (WILLAPP-RECOVERY-ASSETS/management-requirements).
+Database - Required Fields & Flow.xlsx
+Estate Fees Calculator - Presenting Tool.xlsx
+Executor Checklist - To wind up an Estate.xlsx
+*.xlsx
+*.xls
+*.xlsm
