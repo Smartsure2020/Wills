@@ -67,5 +67,11 @@ address either of the above.
 - One transient `api` container restart occurred immediately after the image rebuild (before its
   Postgres dependency was up) -- a local orchestration timing issue, not a Gate 5B2B code issue;
   it self-resolved and did not recur.
+- **Known hazard: Keycloak `sub` drift.** If the `elevate-protector` realm user's `sub` diverges
+  from `WILLAPP_RECOVERY_ADMIN_ACCOUNT_ID` (e.g. after a realm rebuild or a "Create user" instead
+  of "Reset password" in the admin console), the Will Intake `CreateDraft` endpoint will fail with
+  `FK_customer_account_created_by` on the first submission. Recovery: `INSERT INTO account (id,
+  ...) VALUES ('<current-sub>', ...)` rather than trying to change the Keycloak `sub`. Observed
+  2026-07-23.
 
 See `11_COMMANDS_RUN.md` for the exact commands executed and their results.
